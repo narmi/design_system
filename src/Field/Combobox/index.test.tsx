@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FieldCombobox } from "./index";
 import FieldComboboxItem from "./ComboboxItem";
+import FieldComboboxAction from "./ComboboxAction";
 
 const STATES = [
   { value: "AL", label: "Alabama" },
@@ -13,12 +14,18 @@ const STATES = [
 
 type FieldProps = React.ComponentProps<typeof FieldCombobox>;
 
+interface ControlledFieldProps extends Partial<FieldProps> {
+  /** Adds a "Add a state" Field.Combobox.Action that calls this */
+  onAction?: () => void;
+}
+
 /** Holds `value` in state, like a real form would */
 const ControlledField = ({
   value: initialValue = "",
   onChange,
+  onAction,
   ...props
-}: Partial<FieldProps>) => {
+}: ControlledFieldProps) => {
   const [value, setValue] = useState(initialValue);
   return (
     <FieldCombobox
@@ -35,12 +42,15 @@ const ControlledField = ({
           {label}
         </FieldComboboxItem>
       ))}
+      {onAction && (
+        <FieldComboboxAction label="Add a state" onSelect={onAction} />
+      )}
     </FieldCombobox>
   );
 };
 
 describe("Field.Combobox", () => {
-  const renderField = (props: Partial<FieldProps> = {}) => {
+  const renderField = (props: ControlledFieldProps = {}) => {
     const onChange = vi.fn();
     const result = render(<ControlledField onChange={onChange} {...props} />);
     return { ...result, onChange, input: screen.getByRole("combobox") };
@@ -287,5 +297,94 @@ describe("Field.Combobox", () => {
     await userEvent.type(input, "zz");
 
     expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  describe("with an action", () => {
+    const renderWithAction = (value = "") => {
+      const onSelect = vi.fn();
+      return { ...renderField({ value, onAction: onSelect }), onSelect };
+    };
+
+    const optionNames = () =>
+      screen.getAllByRole("option").map((option) => option.textContent);
+
+    it("shows the action after the options", async () => {
+      const { input } = renderWithAction();
+
+      await userEvent.click(input);
+
+      expect(optionNames()).toEqual([
+        "Alabama",
+        "Alaska",
+        "California",
+        "Colorado",
+        "Add a state",
+      ]);
+    });
+
+    it("keeps the action while filtering, and when nothing matches", async () => {
+      const { input } = renderWithAction();
+
+      await userEvent.type(input, "al");
+      expect(optionNames()).toEqual(["Alabama", "Alaska", "Add a state"]);
+
+      await userEvent.type(input, "zz");
+      expect(optionNames()).toEqual(["Add a state"]);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("runs the action on click and keeps the selection", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await userEvent.click(input);
+      await userEvent.click(
+        screen.getByRole("option", { name: "Add a state" }),
+      );
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+    });
+
+    it("runs the action on Enter", async () => {
+      const { input, onSelect } = renderWithAction();
+
+      await userEvent.type(input, "zz");
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(input).toHaveValue("");
+    });
+
+    const highlightActionAfterCalifornia = async (input: HTMLElement) => {
+      await userEvent.click(input);
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+      expect(
+        screen.getByRole("option", { name: "Add a state" }),
+      ).toHaveAttribute("aria-selected", "true");
+    };
+
+    it("runs the action on Tab and keeps the selection", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await highlightActionAfterCalifornia(input);
+      await userEvent.tab();
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+    });
+
+    it("doesn't run the action on click-away", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await highlightActionAfterCalifornia(input);
+      await userEvent.click(document.body);
+
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+    });
   });
 });

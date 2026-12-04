@@ -3,6 +3,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FieldCombobox } from "./index";
 import FieldComboboxItem from "./ComboboxItem";
+import FieldComboboxAction from "./ComboboxAction";
 
 const STATES = [
   { value: "AL", label: "Alabama" },
@@ -287,5 +288,101 @@ describe("Field.Combobox", () => {
     await userEvent.type(input, "zz");
 
     expect(input).toHaveAttribute("aria-expanded", "false");
+  });
+
+  describe("with an action", () => {
+    const renderWithAction = (value = "") => {
+      const onChange = vi.fn();
+      const onSelect = vi.fn();
+      const FieldWithAction = () => {
+        const [current, setCurrent] = useState(value);
+        return (
+          <FieldCombobox
+            label="State"
+            value={current}
+            onChange={(next) => {
+              setCurrent(next);
+              onChange(next);
+            }}
+          >
+            {STATES.map(({ value, label }) => (
+              <FieldComboboxItem key={value} value={value}>
+                {label}
+              </FieldComboboxItem>
+            ))}
+            <FieldComboboxAction label="Add a state" onSelect={onSelect} />
+          </FieldCombobox>
+        );
+      };
+      render(<FieldWithAction />);
+      return { onChange, onSelect, input: screen.getByRole("combobox") };
+    };
+
+    const optionNames = () =>
+      screen.getAllByRole("option").map((option) => option.textContent);
+
+    it("shows the action after the options", async () => {
+      const { input } = renderWithAction();
+
+      await userEvent.click(input);
+
+      expect(optionNames()).toEqual([
+        "Alabama",
+        "Alaska",
+        "California",
+        "Colorado",
+        "Add a state",
+      ]);
+    });
+
+    it("keeps the action while filtering, and when nothing matches", async () => {
+      const { input } = renderWithAction();
+
+      await userEvent.type(input, "al");
+      expect(optionNames()).toEqual(["Alabama", "Alaska", "Add a state"]);
+
+      await userEvent.type(input, "zz");
+      expect(optionNames()).toEqual(["Add a state"]);
+      expect(input).toHaveAttribute("aria-expanded", "true");
+    });
+
+    it("runs the action on click and keeps the selection", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await userEvent.click(input);
+      await userEvent.click(
+        screen.getByRole("option", { name: "Add a state" }),
+      );
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+      expect(screen.queryAllByRole("option")).toHaveLength(0);
+    });
+
+    it("runs the action on Enter", async () => {
+      const { input, onSelect } = renderWithAction();
+
+      await userEvent.type(input, "zz");
+      await userEvent.keyboard("{ArrowDown}{Enter}");
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(input).toHaveValue("");
+    });
+
+    it("doesn't run the action when leaving the field with it highlighted", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await userEvent.click(input);
+      await userEvent.keyboard("{ArrowDown}{ArrowDown}");
+      expect(
+        screen.getByRole("option", { name: "Add a state" }),
+      ).toHaveAttribute("aria-selected", "true");
+      await userEvent.tab();
+
+      expect(onSelect).not.toHaveBeenCalled();
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+    });
   });
 });

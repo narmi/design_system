@@ -1,4 +1,11 @@
-import React, { useState, useMemo, useEffect, type ReactElement } from "react";
+import React, {
+  useState,
+  useMemo,
+  useEffect,
+  useId,
+  useRef,
+  type ReactElement,
+} from "react";
 import { useCombobox } from "downshift";
 import cc from "classcat";
 import { useField } from "../useField";
@@ -6,9 +13,11 @@ import useDropdownLayer from "../../hooks/layout/useDropdownLayer";
 import { FieldErrors } from "../Errors/index";
 import Row from "../../Row";
 import FieldComboboxItem from "./ComboboxItem";
+import FieldComboboxAction from "./ComboboxAction";
 
 import type { FieldBaseProps, FieldDecorationProps } from "../types";
 import type { FieldComboboxItemProps } from "./ComboboxItem";
+import type { FieldComboboxActionProps } from "./ComboboxAction";
 
 export interface FieldComboboxProps
   extends FieldBaseProps, Pick<FieldDecorationProps, "startIcon"> {
@@ -18,7 +27,7 @@ export interface FieldComboboxProps
   onChange: (value: string) => void;
   /** Placeholder text when the input is empty */
   placeholder?: string;
-  /** Field.Combobox.Item elements */
+  /** Field.Combobox.Item elements, then any Field.Combobox.Action elements */
   children: React.ReactNode;
 }
 
@@ -38,6 +47,9 @@ const getItemText = ({ props }: ReactElement<FieldComboboxItemProps>) =>
  * Typing highlights the first matching option, and Enter, Tab or clicking
  * away selects it. Leaving the field with text that matches nothing puts
  * back the current selection; emptying the input clears it.
+ *
+ * Field.Combobox.Action rows always show after the matching options.
+ * Clicking one, or pressing Enter on it, runs its `onSelect` and keeps the selection.
  */
 export const FieldCombobox = ({
   label,
@@ -58,19 +70,46 @@ export const FieldCombobox = ({
   });
   const [filterText, setFilterText] = useState("");
 
-  // downshift's items are the item values, so they keep a stable identity
-  // across renders; the elements are looked up by value.
-  const itemsByValue = useMemo(
-    () =>
-      new Map(
-        React.Children.toArray(children)
-          .filter((child): child is ReactElement<FieldComboboxItemProps> =>
-            React.isValidElement(child),
+  const actionIdPrefix = useId();
+
+  // downshift's items are the item values (and an id per action), so they keep
+  // a stable identity across renders; the elements are looked up by value or id.
+  const { itemsByValue, actionsById } = useMemo(() => {
+    const elements = React.Children.toArray(children).filter(
+      (child): child is ReactElement => React.isValidElement(child),
+    );
+    const isAction = (
+      child: ReactElement,
+    ): child is ReactElement<FieldComboboxActionProps> =>
+      child.type === FieldComboboxAction;
+    return {
+      itemsByValue: new Map(
+        elements
+          .filter(
+            (child): child is ReactElement<FieldComboboxItemProps> =>
+              !isAction(child),
           )
           .map((item) => [item.props.value, item]),
       ),
-    [children],
-  );
+      actionsById: new Map(
+        elements
+          .filter(isAction)
+          .map((action, index) => [
+            `${actionIdPrefix}-action-${index}`,
+            action,
+          ]),
+      ),
+    };
+  }, [children, actionIdPrefix]);
+
+  // Action picked by the last state change, run once that change is committed
+  const pendingActionRef = useRef<string | null>(null);
+  useEffect(() => {
+    const actionId = pendingActionRef.current;
+    if (!actionId) return;
+    pendingActionRef.current = null;
+    actionsById.get(actionId)?.props.onSelect();
+  });
 
   const itemToString = (itemValue: string | null) => {
     const item = itemValue ? itemsByValue.get(itemValue) : undefined;
@@ -86,6 +125,24 @@ export const FieldCombobox = ({
     text && getMatches(text).length ? 0 : -1;
 
   const displayedValues = getMatches(filterText);
+  const menuItems = [...displayedValues, ...actionsById.keys()];
+
+  // Enter picks the highlighted action, but leaving the field never runs one
+  const getSelectionOnLeave = (
+    isEnter: boolean,
+    state: {
+      highlightedIndex: number;
+      inputValue: string;
+      selectedItem: string | null;
+    },
+    changedSelection: string | null | undefined,
+  ) => {
+    const highlighted = menuItems[state.highlightedIndex];
+    if (actionsById.has(highlighted)) {
+      return isEnter ? highlighted : state.selectedItem;
+    }
+    return highlighted ?? (state.inputValue ? changedSelection : null);
+  };
   const selectedItem = itemsByValue.has(value) ? value : null;
 
   const {
@@ -101,7 +158,7 @@ export const FieldCombobox = ({
     getMenuProps,
     getItemProps,
   } = useCombobox({
-    items: displayedValues,
+    items: menuItems,
     selectedItem,
     itemToString,
     inputId: controlProps.id,
@@ -140,10 +197,17 @@ export const FieldCombobox = ({
         case stateChangeTypes.InputKeyDownEnter:
           next = {
             ...changes,
-            selectedItem:
-              displayedValues[state.highlightedIndex] ??
-              (state.inputValue ? changes.selectedItem : null),
+            selectedItem: getSelectionOnLeave(
+              type === stateChangeTypes.InputKeyDownEnter,
+              state,
+              changes.selectedItem,
+            ),
           };
+      }
+      // Picking an action runs it and closes the menu, keeping the selection
+      if (next.selectedItem && actionsById.has(next.selectedItem)) {
+        pendingActionRef.current = next.selectedItem;
+        next = { ...next, selectedItem: state.selectedItem, isOpen: false };
       }
       // Whenever the menu closes, the input shows the selection, dropping unmatched text
       return state.isOpen && next.isOpen === false
@@ -173,8 +237,8 @@ export const FieldCombobox = ({
     if (isDisabled) closeMenu();
   }, [isDisabled]);
 
-  // Hide the layer when nothing matches, rather than showing an empty box
-  const isMenuVisible = isOpen && displayedValues.length > 0;
+  // Hide the layer when nothing matches and there are no actions, rather than showing an empty box
+  const isMenuVisible = isOpen && menuItems.length > 0;
 
   const { anchorProps, layerProps } = useDropdownLayer({
     isOpen: isMenuVisible,
@@ -276,6 +340,35 @@ export const FieldCombobox = ({
                 {itemsByValue.get(itemValue)}
               </li>
             ))}
+          {isOpen &&
+            [...actionsById].map(([actionId, action], actionIndex) => {
+              const index = displayedValues.length + actionIndex;
+              return (
+                <li
+                  key={actionId}
+                  className={cc([
+                    "nds-field-option",
+                    "nds-field-option--action",
+                    {
+                      "nds-field-option--highlighted":
+                        highlightedIndex === index,
+                    },
+                  ])}
+                  {...getItemProps({ item: actionId, index })}
+                >
+                  <Row as="span" gapSize="xxs" alignItems="center">
+                    <Row.Item as="span" shrink>
+                      <span className="narmi-icon-plus" aria-hidden="true" />
+                    </Row.Item>
+                    <Row.Item as="span">
+                      <span className="fontWeight--semibold">
+                        {action.props.label}
+                      </span>
+                    </Row.Item>
+                  </Row>
+                </li>
+              );
+            })}
         </ul>
       </div>
 
@@ -286,3 +379,4 @@ export const FieldCombobox = ({
 
 FieldCombobox.displayName = "Field.Combobox";
 FieldCombobox.Item = FieldComboboxItem;
+FieldCombobox.Action = FieldComboboxAction;

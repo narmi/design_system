@@ -14,12 +14,18 @@ const STATES = [
 
 type FieldProps = React.ComponentProps<typeof FieldCombobox>;
 
+interface ControlledFieldProps extends Partial<FieldProps> {
+  /** Adds a "Add a state" Field.Combobox.Action that calls this */
+  onAction?: () => void;
+}
+
 /** Holds `value` in state, like a real form would */
 const ControlledField = ({
   value: initialValue = "",
   onChange,
+  onAction,
   ...props
-}: Partial<FieldProps>) => {
+}: ControlledFieldProps) => {
   const [value, setValue] = useState(initialValue);
   return (
     <FieldCombobox
@@ -36,12 +42,15 @@ const ControlledField = ({
           {label}
         </FieldComboboxItem>
       ))}
+      {onAction && (
+        <FieldComboboxAction label="Add a state" onSelect={onAction} />
+      )}
     </FieldCombobox>
   );
 };
 
 describe("Field.Combobox", () => {
-  const renderField = (props: Partial<FieldProps> = {}) => {
+  const renderField = (props: ControlledFieldProps = {}) => {
     const onChange = vi.fn();
     const result = render(<ControlledField onChange={onChange} {...props} />);
     return { ...result, onChange, input: screen.getByRole("combobox") };
@@ -292,30 +301,8 @@ describe("Field.Combobox", () => {
 
   describe("with an action", () => {
     const renderWithAction = (value = "") => {
-      const onChange = vi.fn();
       const onSelect = vi.fn();
-      const FieldWithAction = () => {
-        const [current, setCurrent] = useState(value);
-        return (
-          <FieldCombobox
-            label="State"
-            value={current}
-            onChange={(next) => {
-              setCurrent(next);
-              onChange(next);
-            }}
-          >
-            {STATES.map(({ value, label }) => (
-              <FieldComboboxItem key={value} value={value}>
-                {label}
-              </FieldComboboxItem>
-            ))}
-            <FieldComboboxAction label="Add a state" onSelect={onSelect} />
-          </FieldCombobox>
-        );
-      };
-      render(<FieldWithAction />);
-      return { onChange, onSelect, input: screen.getByRole("combobox") };
+      return { ...renderField({ value, onAction: onSelect }), onSelect };
     };
 
     const optionNames = () =>

@@ -49,7 +49,7 @@ const getItemText = ({ props }: ReactElement<FieldComboboxItemProps>) =>
  * back the current selection; emptying the input clears it.
  *
  * Field.Combobox.Action rows always show after the matching options.
- * Clicking one, or pressing Enter on it, runs its `onSelect` and keeps the selection.
+ * Clicking one, or pressing Enter or Tab on it, runs its `onSelect` and keeps the selection.
  */
 export const FieldCombobox = ({
   label,
@@ -127,9 +127,9 @@ export const FieldCombobox = ({
   const displayedValues = getMatches(filterText);
   const menuItems = [...displayedValues, ...actionsById.keys()];
 
-  // Enter picks the highlighted action, but leaving the field never runs one
+  // Enter and Tab run a highlighted action, like Combobox.Action; clicking away doesn't
   const getSelectionOnLeave = (
-    isEnter: boolean,
+    canRunAction: boolean,
     state: {
       highlightedIndex: number;
       inputValue: string;
@@ -139,7 +139,7 @@ export const FieldCombobox = ({
   ) => {
     const highlighted = menuItems[state.highlightedIndex];
     if (actionsById.has(highlighted)) {
-      return isEnter ? highlighted : state.selectedItem;
+      return canRunAction ? highlighted : state.selectedItem;
     }
     return highlighted ?? (state.inputValue ? changedSelection : null);
   };
@@ -168,7 +168,7 @@ export const FieldCombobox = ({
     onIsOpenChange: ({ isOpen: nextIsOpen }) => {
       if (!nextIsOpen) setFilterText("");
     },
-    stateReducer: (state, { type, changes }) => {
+    stateReducer: (state, { type, changes, selectItem }) => {
       let next = changes;
       switch (type) {
         // Highlight the first match as the user types, so Enter or Tab selects it
@@ -198,7 +198,7 @@ export const FieldCombobox = ({
           next = {
             ...changes,
             selectedItem: getSelectionOnLeave(
-              type === stateChangeTypes.InputKeyDownEnter,
+              type === stateChangeTypes.InputKeyDownEnter || !!selectItem,
               state,
               changes.selectedItem,
             ),

@@ -357,15 +357,30 @@ describe("Field.Combobox", () => {
       expect(input).toHaveValue("");
     });
 
-    it("doesn't run the action when leaving the field with it highlighted", async () => {
-      const { input, onChange, onSelect } = renderWithAction("CA");
-
+    const highlightActionAfterCalifornia = async (input: HTMLElement) => {
       await userEvent.click(input);
       await userEvent.keyboard("{ArrowDown}{ArrowDown}");
       expect(
         screen.getByRole("option", { name: "Add a state" }),
       ).toHaveAttribute("aria-selected", "true");
+    };
+
+    it("runs the action on Tab and keeps the selection", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await highlightActionAfterCalifornia(input);
       await userEvent.tab();
+
+      expect(onSelect).toHaveBeenCalledTimes(1);
+      expect(onChange).not.toHaveBeenCalled();
+      expect(input).toHaveValue("California");
+    });
+
+    it("doesn't run the action on click-away", async () => {
+      const { input, onChange, onSelect } = renderWithAction("CA");
+
+      await highlightActionAfterCalifornia(input);
+      await userEvent.click(document.body);
 
       expect(onSelect).not.toHaveBeenCalled();
       expect(onChange).not.toHaveBeenCalled();

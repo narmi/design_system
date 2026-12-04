@@ -358,7 +358,7 @@ export const FieldCombobox = ({
                 >
                   <Row as="span" gapSize="xxs" alignItems="center">
                     <Row.Item as="span" shrink>
-                      <span className="narmi-icon-plus" aria-hidden="true" />
+                      <i className="narmi-icon-plus" aria-hidden="true" />
                     </Row.Item>
                     <Row.Item as="span">
                       <span className="fontWeight--semibold">

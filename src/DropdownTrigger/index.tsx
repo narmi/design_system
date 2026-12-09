@@ -44,9 +44,6 @@ export interface DropdownTriggerProps extends React.ButtonHTMLAttributes<HTMLBut
   endContent?: ReactNode;
 }
 
-const hasContent = (node: ReactNode): boolean =>
-  node !== null && node !== undefined && node !== false && node !== "";
-
 /**
  * Generic trigger button for dropdowns. `DropdownTrigger` can be composed with
  * other components like `Popover` to create a wide range of dropdown, popover, and menu components.
@@ -76,8 +73,8 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
     },
     ref,
   ) => {
-    const hasStart = hasContent(startContent);
-    const hasEnd = hasContent(endContent);
+    const hasStart = Boolean(startContent);
+    const hasEnd = Boolean(endContent);
 
     return (
       <>

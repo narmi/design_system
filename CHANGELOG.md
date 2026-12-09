@@ -3,6 +3,29 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.39.0](https://github.com/narmi/design_system/compare/v6.38.9...v6.39.0) (2026-12-09)
+
+### docs
+
+* **Field.Combobox:** add Field.Combobox.Action stories and example ([62fb292](https://github.com/narmi/design_system/commit/62fb292a5a367154178a1244e1175e139ba574f2))
+
+### feat
+
+* **Field.Combobox:** add Field.Combobox.Action ([1dbf05f](https://github.com/narmi/design_system/commit/1dbf05ffe4a7587e09bec2d04f8114510b0672ad))
+
+### fix
+
+* **Field.Combobox:** run a highlighted action on Tab, like Combobox.Action ([adcd189](https://github.com/narmi/design_system/commit/adcd1890be0170da548cccc95094bf685061add3))
+
+### refactor
+
+* **Field.Combobox:** render the action's plus icon as an <i> like other Field icons ([7159bdc](https://github.com/narmi/design_system/commit/7159bdc3ead8885c85edb1bfbd1acd8cab822c75))
+
+### test
+
+* **Field.Combobox:** cover Field.Combobox.Action ([88c1915](https://github.com/narmi/design_system/commit/88c19157213dba991b66d82514a9bad77d32148b))
+* **Field.Combobox:** reuse ControlledField for the action tests ([24c13cf](https://github.com/narmi/design_system/commit/24c13cf64c850c3fb58b1c593859c7f1dfc8c09c))
+
 ## [6.38.9](https://github.com/narmi/design_system/compare/v6.38.8...v6.38.9) (2026-11-23)
 
 ### fix

@@ -153,6 +153,47 @@ export const ValuesAndSearchValue = () => {
   );
 };
 
+/**
+ * `Field.Combobox.Action` rows show after the options, even while filtering
+ * or when nothing matches. Picking one runs `onSelect` and keeps the selection.
+ */
+export const WithAction = () => {
+  const [value, setValue] = useState("");
+  const [lastAction, setLastAction] = useState("(none)");
+  return (
+    <FieldCombobox
+      label="Recipient"
+      value={value}
+      onChange={setValue}
+      renderHelperText={() => <span>Last action: {lastAction}</span>}
+    >
+      <FieldCombobox.Item value="acme">Acme Corp</FieldCombobox.Item>
+      <FieldCombobox.Item value="globex">Globex</FieldCombobox.Item>
+      <FieldCombobox.Item value="initech">Initech</FieldCombobox.Item>
+      <FieldCombobox.Action
+        label="Add a new recipient"
+        onSelect={() => setLastAction("Add a new recipient")}
+      />
+    </FieldCombobox>
+  );
+};
+
+export const KeepsActionWhenNothingMatches = {
+  name: "Interaction: Keeps the action when nothing matches",
+  render: () => <WithAction />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.type(
+      canvas.getByRole("combobox", { name: /recipient/i }),
+      "zz",
+    );
+    await waitFor(() =>
+      expect(screen.getByRole("option")).toHaveTextContent(
+        "Add a new recipient",
+      ),
+    );
+  },
+};
+
 export const SideBySide = () => {
   const [state, setState] = useState("");
   const [country, setCountry] = useState("");

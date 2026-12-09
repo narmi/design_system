@@ -5,9 +5,6 @@
   "src/AccordionSet/index.stories.tsx > With Custom Styling": [
     "aria-hidden-focus"
   ],
-  "src/AutocompleteModal/index.stories.jsx > With Search Value": [
-    "nested-interactive"
-  ],
   "src/Checkbox/index.stories.jsx > Markdown": [
     "link-in-text-block"
   ],
@@ -20,9 +17,6 @@
   "src/Combobox/index.stories.jsx > Interaction: Opens on click": [
     "scrollable-region-focusable"
   ],
-  "src/DateInput/index.stories.jsx > Disable Portal": [
-    "nested-interactive"
-  ],
   "src/Dialog/index.stories.jsx > Popover Dialog": [
     "aria-command-name"
   ],
@@ -31,9 +25,6 @@
   ],
   "src/Drawer/index.stories.jsx > Interaction: Opens on click": [
     "aria-dialog-name"
-  ],
-  "src/DropdownTrigger/index.stories.jsx > Composing With Popover": [
-    "nested-interactive"
   ],
   "src/DropdownTrigger/index.stories.jsx > With Tokens As Start Content": [
     "aria-required-parent",
@@ -142,21 +133,6 @@
   "src/Pagination/index.stories.tsx > Overview": [
     "role-img-alt"
   ],
-  "src/Popover/index.stories.jsx > Focus Management": [
-    "nested-interactive"
-  ],
-  "src/Popover/index.stories.jsx > Interaction: Opens on click": [
-    "nested-interactive"
-  ],
-  "src/Popover/index.stories.jsx > Interaction: Scrollable content": [
-    "nested-interactive"
-  ],
-  "src/Popover/index.stories.jsx > Overview": [
-    "nested-interactive"
-  ],
-  "src/Popover/index.stories.jsx > Positioning": [
-    "nested-interactive"
-  ],
   "src/Select/index.stories.jsx > In A Form": [
     "label"
   ],
@@ -230,9 +206,6 @@
   ],
   "src/TextInput/index.stories.jsx > With Clear Input Icon And On Change": [
     "label"
-  ],
-  "src/Tooltip/index.stories.jsx > In A Popover": [
-    "nested-interactive"
   ],
   "tokens/docs/border.stories.jsx > Border Color": [
     "color-contrast",

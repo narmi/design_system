@@ -44,7 +44,7 @@ const useNestedControl = (
       childList: true,
       subtree: true,
       attributes: true,
-      attributeFilter: ["tabindex", "href"],
+      attributeFilter: ["tabindex", "href", "type"],
     });
     return () => observer.disconnect();
   }, [ref]);

@@ -1,0 +1,90 @@
+name: Bundle size
+on:
+  pull_request:
+  schedule:
+    - cron: "0 13 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  # Blocks a pull request that would push the package over budget.
+  pull-request:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          persist-credentials: false
+
+      - name: Install pnpm
+        uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          registry-url: https://registry.npmjs.org
+          cache: "pnpm"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Cache build
+        id: build-cache
+        uses: actions/cache@27d5ce7f107fe9357f9df03efb73ab90386fccae # v5.0.5
+        with:
+          path: dist
+          key: build-${{ hashFiles('src/**', 'tokens/**', 'pnpm-lock.yaml') }}
+
+      - name: Build
+        if: steps.build-cache.outputs.cache-hit != 'true'
+        run: pnpm run build
+
+      - name: Pack
+        run: mkdir pack && npm pack --ignore-scripts --silent --pack-destination pack
+
+      - name: Check bundle size
+        run: node scripts/checkBundleSize.mjs pack/*.tgz
+
+  # Checks what is actually on npm, and opens an issue when it is over budget.
+  published:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Check out repository code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup Node.js
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: ".nvmrc"
+          registry-url: https://registry.npmjs.org
+
+      - name: Download the latest published package
+        run: mkdir pack && npm pack @narmi/design_system@latest --silent --pack-destination pack
+
+      - name: Check bundle size
+        run: node scripts/checkBundleSize.mjs pack/*.tgz --report report.md
+
+      - name: Open an issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          TITLE: Bundle size budget exceeded
+        run: |
+          if [ ! -f report.md ]; then
+            echo "The bundle size check could not run. See $RUN_URL" > report.md
+          fi
+          open_issues=$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq length)
+          if [ "$open_issues" = "0" ]; then
+            printf '\nBudgets live in `scripts/bundleBudget.json`. Run: %s\n' "$RUN_URL" >> report.md
+            gh issue create --title "$TITLE" --body-file report.md
+          fi

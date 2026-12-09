@@ -39,12 +39,13 @@
 }
 
 // `startContent` and `endContent` are siblings of the button, laid over it.
-// The wrapper's columns are [start] [label and value] [end]. The button spans
-// all three and takes them as a subgrid, so its label lines up between the
-// slots, and it grows with the slots as their content wraps.
+// The button spans every column and takes them as a subgrid, so its label
+// lines up between the slots, and it grows with the slots as they wrap.
 .nds-dropdownTrigger--hasSlots {
   display: grid;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-columns:
+    [start] auto [main] minmax(0, 1fr)
+    [end] auto [chevron] auto;
   align-items: stretch;
 
   > .nds-dropdownTrigger-button {
@@ -55,7 +56,15 @@
     align-content: center;
 
     > * {
-      grid-column: 2;
+      grid-column: main;
+    }
+
+    > .nds-dropdownTrigger-chevron {
+      grid-column: chevron;
+      grid-row: 1 / span 2; // beside both the label and the value
+      align-self: center;
+      position: static;
+      transform: none;
     }
   }
 }
@@ -65,26 +74,20 @@
   display: flex;
   align-items: center;
   min-width: 0;
-  box-sizing: border-box;
-  padding-block: var(--space-xs);
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s);
 
   // clicks fall through to the trigger unless they land on a control
   pointer-events: none;
-  :is(button, a, input, select, textarea, [role="button"], [tabindex]) {
+  :is(button, a, input, select, textarea, [tabindex]) {
     pointer-events: auto;
   }
 
   &--start {
-    grid-column: 1;
-    padding-left: var(--space-s);
-    padding-right: var(--space-xs);
+    grid-column: start;
   }
 
   &--end {
-    grid-column: 3;
-    padding-left: var(--space-s);
-    padding-right: var(--space-s);
-    margin-right: rem(26px); // make room for the chevron
+    grid-column: end;
   }
 }
 

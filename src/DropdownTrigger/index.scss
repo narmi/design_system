@@ -41,7 +41,7 @@
 // `startContent` and `endContent` are siblings of the button, laid over it.
 // The button spans every column and takes them as a subgrid, so its label
 // lines up between the slots, and it grows with the slots as they wrap.
-.nds-dropdownTrigger--hasSlots {
+.nds-dropdownTrigger.nds-dropdownTrigger--hasSlots {
   display: grid;
   grid-template-columns:
     [start] auto [main] minmax(0, 1fr)

@@ -123,10 +123,7 @@
   opacity: 0;
 }
 
-// Pinned columns only show their shadow while content is scrolled beneath
-// them, so a pinned column sitting in its in-flow position gets none. Each row
-// spans the full scrollable width, so its view timeline tracks how far either
-// edge is from the scrollport. A view timeline is used over a scroll timeline
+// A view timeline is used over a scroll timeline
 // because it stays active when nothing overflows; a scroll timeline goes
 // inactive and holds its last value. Browsers without scroll-driven animations
 // keep the shadow on at all times.

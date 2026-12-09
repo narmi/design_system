@@ -58,7 +58,7 @@ jobs:
       fail-fast: false
       matrix:
         target_version: ${{ fromJSON(needs.compute-targets.outputs.targets) }}
-    uses: ./.github/workflows/release-backport.yaml
+    uses: $/.github/workflows/release-backport.yaml
     with:
       pr_number: ${{ github.event.pull_request.number }}
       target_version: ${{ matrix.target_version }}

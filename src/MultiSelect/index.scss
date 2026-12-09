@@ -25,27 +25,17 @@
   }
 }
 
-.nds-multiselect-overlay {
-  display: flex;
-  align-items: center;
-  gap: var(--space-s);
-  flex: 1;
-  min-width: 0;
-}
-
+// a summary that is not the default token list reads like the label
 .nds-multiselect-summary {
-  flex: 1;
   min-width: 0;
+  color: var(--font-color-secondary);
+  text-rendering: geometricPrecision;
 }
 
 .nds-multiselect-tokensList {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-s);
-}
-
-.nds-multiselect-clearAll {
-  flex: none;
 }
 
 // let a token truncate instead of running under "Clear all"

@@ -53,17 +53,20 @@ describe("DropdownTrigger", () => {
     expect(screen.getByText("Account")).toHaveAttribute("for", "somefield");
   });
 
-  it("renders overlayContent as a sibling of the button", () => {
+  it("renders startContent and endContent as siblings of the button", () => {
     render(
       <DropdownTrigger
         labelText="Account"
-        overlayContent={<button type="button">Remove</button>}
+        startContent={<button type="button">Remove</button>}
+        endContent={<button type="button">Clear</button>}
       />,
     );
     const trigger = screen.getByTestId("dropdownTriggerButton");
-    const nested = screen.getByRole("button", { name: "Remove" });
-    expect(trigger).not.toContainElement(nested);
-    expect(trigger.parentElement).toContainElement(nested);
+    ["Remove", "Clear"].forEach((name) => {
+      const control = screen.getByRole("button", { name });
+      expect(trigger).not.toContainElement(control);
+      expect(trigger.parentElement).toContainElement(control);
+    });
   });
 
   it("spreads extra props onto the button element", () => {

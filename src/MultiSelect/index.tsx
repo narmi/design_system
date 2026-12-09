@@ -307,39 +307,41 @@ function MultiSelect({
 
   const hasClearAll = isClearable && selectedItems.length > 0;
 
-  // A summary with controls of its own (tokens, "Clear all") can not be nested
-  // inside the trigger button, so it is laid over the trigger as a sibling.
-  // A plain string stays inside the button as its label.
-  const isOverlaid = hasClearAll || typeof triggerLabelContent !== "string";
-  const overlayContent = isOverlaid && (
-    // Not a control: a mouse press here must not take focus from the trigger,
-    // which would close the menu. The controls inside still get their click.
-    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
-    <div
-      className="nds-multiselect-overlay"
-      onMouseDown={(e) => e.preventDefault()}
-    >
-      <div className="nds-multiselect-summary">{triggerLabelContent}</div>
-      {hasClearAll && (
-        <span className="nds-multiselect-clearAll">
-          <Button
-            kind="plain"
-            size="xs"
-            disabled={disabled}
-            onClick={() => {
-              if (isControlled) {
-                onChangeProp([]);
-              } else {
-                setSelectedItems([]);
-              }
-            }}
-          >
-            {clearLabel}
-          </Button>
-        </span>
-      )}
+  // A plain string summary is the trigger's label. Anything else (the default
+  // token list, custom JSX) may hold controls, so it goes in a slot beside the
+  // button, and the field label stays in the button to name it.
+  const isSummaryInSlot = typeof triggerLabelContent !== "string";
+
+  // A mouse press on a slot control must not take focus from the trigger,
+  // which would close the menu. The control still gets its click.
+  const keepTriggerFocus = (e: React.MouseEvent) => e.preventDefault();
+
+  /* eslint-disable jsx-a11y/no-static-element-interactions */
+  const triggerStartContent = isSummaryInSlot && (
+    <div className="nds-multiselect-summary" onMouseDown={keepTriggerFocus}>
+      {triggerLabelContent}
     </div>
   );
+
+  const triggerEndContent = hasClearAll && (
+    <span className="nds-multiselect-clearAll" onMouseDown={keepTriggerFocus}>
+      <Button
+        kind="plain"
+        size="xs"
+        disabled={disabled}
+        onClick={() => {
+          if (isControlled) {
+            onChangeProp([]);
+          } else {
+            setSelectedItems([]);
+          }
+        }}
+      >
+        {clearLabel}
+      </Button>
+    </span>
+  );
+  /* eslint-enable jsx-a11y/no-static-element-interactions */
 
   return (
     <div className="nds-multiselect" data-testid={testId}>
@@ -357,15 +359,16 @@ function MultiSelect({
         <DropdownTrigger
           disabled={disabled}
           isOpen={isOpen}
-          labelText={isOverlaid ? label : triggerLabelContent}
-          overlayContent={overlayContent}
+          labelText={isSummaryInSlot ? label : triggerLabelContent}
+          startContent={triggerStartContent}
+          endContent={triggerEndContent}
           errorText={errorText}
           labelProps={{
             ...getLabelProps(),
             // still names the trigger when the summary is shown in its place
             className: cc([
               "nds-dropdownTrigger-label",
-              { "nds-dropdownTrigger-label--hidden": isOverlaid },
+              { "nds-dropdownTrigger-label--hidden": isSummaryInSlot },
             ]),
           }}
           {...getToggleButtonProps()}

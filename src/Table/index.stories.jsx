@@ -580,6 +580,59 @@ ScrollableWithPinnedColumns.parameters = {
   },
 };
 
+export const PinnedColumnsWithoutOverflow = () => (
+  <div
+    style={{
+      background: "var(--bgColor-blueGrey)",
+      padding: "16px",
+    }}
+  >
+    <Table
+      colVisibility={["*", "*", "*"]}
+      colLayout={{
+        s: "max-content 1fr max-content",
+        m: "max-content 1fr max-content",
+        l: "max-content 1fr max-content",
+      }}
+      pinColumns="both"
+      kind="editable"
+    >
+      <Table.Header>
+        <Table.Row>
+          <Table.HeaderCell>Name</Table.HeaderCell>
+          <Table.HeaderCell>Email</Table.HeaderCell>
+          <Table.HeaderCell>Actions</Table.HeaderCell>
+        </Table.Row>
+      </Table.Header>
+      <Table.Body>
+        <Table.Row>
+          <Table.Cell>John Doe</Table.Cell>
+          <Table.Cell>john@example.com</Table.Cell>
+          <Table.Cell>
+            <button>Edit</button>
+          </Table.Cell>
+        </Table.Row>
+        <Table.Row>
+          <Table.Cell>Jane Smith</Table.Cell>
+          <Table.Cell>jane@example.com</Table.Cell>
+          <Table.Cell>
+            <button>Edit</button>
+          </Table.Cell>
+        </Table.Row>
+      </Table.Body>
+    </Table>
+  </div>
+);
+PinnedColumnsWithoutOverflow.parameters = {
+  docs: {
+    description: {
+      story:
+        "Pinned columns only show a shadow while content is scrolled beneath them. " +
+        "When the table fits its container, pinned columns sit in their in-flow position and have no shadow.",
+    },
+  },
+};
+
 export const AnimatedColumns = () => (
   <Table
     colVisibility={["*", "*", "m", "m", "*"]}

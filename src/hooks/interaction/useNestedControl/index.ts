@@ -1,0 +1,39 @@
+import { useEffect, useState } from "react";
+
+/**
+ * Elements that own activation and keyboard focus. Disabled controls still
+ * match, so a wrapper never takes over for a control that is switched off.
+ */
+const CONTROL_SELECTOR = [
+  "button",
+  "a[href]",
+  "input",
+  "select",
+  "textarea",
+  "summary",
+  '[tabindex]:not([tabindex="-1"])',
+].join(",");
+
+/**
+ * Finds the first control rendered inside the element held by `ref`.
+ *
+ * For components that wrap content they did not render and must not put a
+ * second button or tab stop around a control that is already there.
+ *
+ * Returns the control, `null` when the content has none, or `undefined`
+ * before the first check (the server render and the first client render).
+ * Checked again after every render, since the content can change.
+ */
+const useNestedControl = (
+  ref: React.RefObject<HTMLElement | null>,
+): Element | null | undefined => {
+  const [control, setControl] = useState<Element | null>();
+
+  useEffect(() => {
+    if (ref.current) setControl(ref.current.querySelector(CONTROL_SELECTOR));
+  });
+
+  return control;
+};
+
+export default useNestedControl;

@@ -3,26 +3,11 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import cc from "classcat";
 import useFocusTrap from "../hooks/interaction/useFocusTrap";
 import useDismiss from "../hooks/interaction/useDismiss";
+import useNestedControl from "../hooks/interaction/useNestedControl";
 import useDropdownLayer from "../hooks/layout/useDropdownLayer";
 import type { Placement } from "../hooks/layout/useDropdownLayer";
 
 const noop = () => {};
-
-/**
- * Elements that already own activation. When the trigger content holds one,
- * it is the trigger; disabled controls still match, so a disabled trigger
- * is never replaced by a focusable wrapper.
- */
-const CONTROL_SELECTOR = [
-  "button",
-  "a[href]",
-  "input",
-  "select",
-  "textarea",
-  "summary",
-  '[role="button"]',
-  '[tabindex]:not([tabindex="-1"])',
-].join(",");
 
 export interface PopoverProps {
   /** Content of popover */
@@ -120,10 +105,6 @@ const Popover = ({
     onUserDismiss();
   }, [onUserDismiss]);
 
-  // `true` when the trigger content has no control of its own, so the
-  // wrapper has to be the button. Known only once the content is in the DOM.
-  const [isWrapperTrigger, setIsWrapperTrigger] = useState(false);
-
   const togglePopover = (event: React.SyntheticEvent) => {
     event.stopPropagation();
     if (isControlled) {
@@ -140,7 +121,6 @@ const Popover = ({
   // Only for plain trigger content. A native control inside the wrapper
   // turns Enter and Space into a click, which `togglePopover` already handles.
   const handleKeyDown = (event: React.KeyboardEvent) => {
-    if (event.target !== event.currentTarget) return;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault(); // Space would scroll the page
       togglePopover(event);
@@ -168,17 +148,17 @@ const Popover = ({
   });
   useDismiss({ isOpen: shouldRenderPopover, onDismiss: closePopover });
 
-  // Runs after every render: the trigger content can change between renders.
+  // The control inside the trigger content, if it has one. Without one the
+  // wrapper has to be the button.
+  const control = useNestedControl(
+    anchorRef as React.RefObject<HTMLElement | null>,
+  );
+  const isWrapperTrigger = control === null;
+
   useEffect(() => {
-    const anchor = typeof anchorRef === "object" ? anchorRef?.current : null;
-    if (!anchor) return;
-    const control = anchor.querySelector(CONTROL_SELECTOR);
-    setIsWrapperTrigger(!control);
-    if (control) {
-      control.setAttribute("aria-haspopup", "true");
-      control.setAttribute("aria-expanded", String(shouldRenderPopover));
-    }
-  });
+    control?.setAttribute("aria-haspopup", "true");
+    control?.setAttribute("aria-expanded", String(shouldRenderPopover));
+  }, [control, shouldRenderPopover]);
 
   useEffect(() => {
     if (!shouldRenderPopover) return;

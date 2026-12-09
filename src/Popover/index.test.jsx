@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React from "react";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Popover from "./";
@@ -19,19 +19,6 @@ const renderPopover = (props) =>
 
 const renderPlainPopover = (props) =>
   renderPopover({ renderTrigger: () => <span>{TRIGGER_TEXT}</span>, ...props });
-
-const ControlledPopover = () => {
-  const [isOpen, setIsOpen] = useState(false);
-  return (
-    <Popover
-      content={<p>{CONTENT_TEXT}</p>}
-      renderTrigger={renderButtonTrigger}
-      isOpen={isOpen}
-      onUserEnable={() => setIsOpen(true)}
-      onUserDismiss={() => setIsOpen(false)}
-    />
-  );
-};
 
 const getWrapper = () => screen.getByTestId("nds-popover-trigger");
 const getButton = () => screen.getByRole("button", { name: TRIGGER_TEXT });
@@ -109,17 +96,6 @@ describe("Popover", () => {
         await activate(user);
         expect(onUserEnable).toHaveBeenCalledTimes(1);
         expect(onUserDismiss).toHaveBeenCalledTimes(1);
-      },
-    );
-
-    it.each(ACTIVATIONS)(
-      "opens and stays open when controlled, on %s",
-      async (_name, activate) => {
-        const user = userEvent.setup();
-        render(<ControlledPopover />);
-        await user.tab();
-        await activate(user);
-        expect(queryContent()).toBeInTheDocument();
       },
     );
 

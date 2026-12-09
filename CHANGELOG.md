@@ -3,6 +3,17 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.39.1](https://github.com/narmi/design_system/compare/v6.39.0...v6.39.1) (2026-12-09)
+
+### fix
+
+* **useNestedControl:** follow content that re-renders on its own ([ea8966d](https://github.com/narmi/design_system/commit/ea8966d886265bfcb5b26dbcd59e5c6eba190c17))
+* **Popover:** stop the trigger wrapper from double-toggling on Enter ([abb90b5](https://github.com/narmi/design_system/commit/abb90b5170f23cc1f9f879209f34853bd6fe1ed7))
+
+### refactor
+
+* **Popover:** move control detection into a useNestedControl hook ([4af59ca](https://github.com/narmi/design_system/commit/4af59caecb07c81c301508b8ceefe4f0c05d9552))
+
 ## [6.39.0](https://github.com/narmi/design_system/compare/v6.38.9...v6.39.0) (2026-12-09)
 
 ### docs

@@ -1,7 +1,8 @@
 // The fixtures are deliberately bare or invalid markup.
 /* eslint-disable jsx-a11y/anchor-has-content, jsx-a11y/anchor-is-valid, jsx-a11y/no-noninteractive-tabindex */
-import React, { useRef } from "react";
-import { render, screen } from "@testing-library/react";
+import React, { useRef, useState } from "react";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import useNestedControl from ".";
 
 const Harness = ({ children }: { children: React.ReactNode }) => {
@@ -65,5 +66,39 @@ describe("useNestedControl", () => {
     expect(getResult()).toBe("button");
     rerender(<Harness>plain</Harness>);
     expect(getResult()).toBe("null");
+  });
+
+  it("follows content that re-renders on its own state", async () => {
+    const user = userEvent.setup();
+    const renders = vi.fn();
+    const Content = () => {
+      const [isControl, setIsControl] = useState(false);
+      const swap = () => setIsControl((value) => !value);
+      return isControl ? (
+        <button onClick={swap}>control</button>
+      ) : (
+        // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions
+        <span onClick={swap}>plain</span>
+      );
+    };
+    const Parent = () => {
+      renders();
+      return (
+        <Harness>
+          <Content />
+        </Harness>
+      );
+    };
+    render(<Parent />);
+    expect(getResult()).toBe("null");
+
+    await user.click(screen.getByText("plain"));
+    await waitFor(() => expect(getResult()).toBe("button"));
+
+    await user.click(screen.getByText("control"));
+    await waitFor(() => expect(getResult()).toBe("null"));
+
+    // the caller never re-rendered; only the content did
+    expect(renders).toHaveBeenCalledTimes(1);
   });
 });

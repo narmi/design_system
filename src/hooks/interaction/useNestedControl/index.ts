@@ -22,16 +22,32 @@ const CONTROL_SELECTOR = [
  *
  * Returns the control, `null` when the content has none, or `undefined`
  * before the first check (the server render and the first client render).
- * Checked again after every render, since the content can change.
+ * Checked again after every render and whenever the content changes itself.
  */
 const useNestedControl = (
   ref: React.RefObject<HTMLElement | null>,
 ): Element | null | undefined => {
   const [control, setControl] = useState<Element | null>();
 
-  useEffect(() => {
+  const check = () => {
     if (ref.current) setControl(ref.current.querySelector(CONTROL_SELECTOR));
-  });
+  };
+
+  // Content the caller renders is in the DOM by the time its effects run.
+  useEffect(check);
+
+  // Content can also re-render on its own state, without the caller rendering.
+  useEffect(() => {
+    if (!ref.current) return;
+    const observer = new MutationObserver(check);
+    observer.observe(ref.current, {
+      childList: true,
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["tabindex", "href"],
+    });
+    return () => observer.disconnect();
+  }, [ref]);
 
   return control;
 };

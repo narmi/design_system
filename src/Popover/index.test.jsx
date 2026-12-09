@@ -1,5 +1,11 @@
-import React from "react";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import React, { useState } from "react";
+import {
+  render,
+  screen,
+  fireEvent,
+  act,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import Popover from "./";
 
@@ -146,6 +152,30 @@ describe("Popover", () => {
         expect(onUserEnable).toHaveBeenCalledTimes(1);
       },
     );
+  });
+
+  it("keeps up with a trigger that swaps its own content", async () => {
+    const user = userEvent.setup();
+    let finishLoading;
+    const Trigger = () => {
+      const [isLoaded, setIsLoaded] = useState(false);
+      finishLoading = () => setIsLoaded(true);
+      return isLoaded ? (
+        <button type="button">{TRIGGER_TEXT}</button>
+      ) : (
+        <span>Loading</span>
+      );
+    };
+    renderPopover({ renderTrigger: () => <Trigger /> });
+    expect(getWrapper()).toHaveAttribute("role", "button");
+
+    // only the trigger re-renders; Popover does not
+    act(() => finishLoading());
+
+    await waitFor(() => expect(getWrapper()).not.toHaveAttribute("role"));
+    expect(getButton()).toHaveAttribute("aria-expanded", "false");
+    await user.click(getButton());
+    expect(getButton()).toHaveAttribute("aria-expanded", "true");
   });
 
   it("dismisses popover on outside click", () => {

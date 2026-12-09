@@ -21,7 +21,7 @@ LabelOnly.parameters = {
   },
 };
 
-export const WithTokensAsStartContent = () => {
+export const WithTokensAsOverlayContent = () => {
   const [tokens, setTokens] = useState([
     "Detroit, MI",
     "Chicago, IL",
@@ -43,9 +43,9 @@ export const WithTokensAsStartContent = () => {
 
   return (
     <DropdownTrigger
-      displayValue={null}
-      startContent={
-        <span className="nds-dropdownTrigger-tokens padding--y--xs">
+      aria-label="Cities"
+      overlayContent={
+        <span className="nds-dropdownTrigger-tokens" role="list">
           {tokens.map((label) => (
             <FieldToken
               key={label}
@@ -58,11 +58,11 @@ export const WithTokensAsStartContent = () => {
     />
   );
 };
-WithTokensAsStartContent.parameters = {
+WithTokensAsOverlayContent.parameters = {
   docs: {
     description: {
       story:
-        "The `startContent` and `endContent` props may be used to render arbitrary JSX, like tokens and icons.",
+        "Content with controls of its own, like dismissable tokens, can not be nested inside the trigger's `button`. Pass it as `overlayContent` to lay it over the trigger as a sibling. Use `startContent` and `endContent` for non-interactive JSX like icons.",
     },
   },
 };

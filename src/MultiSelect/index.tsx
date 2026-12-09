@@ -1,4 +1,3 @@
-/* eslint-disable jsx-a11y/no-noninteractive-tabindex */
 import React, { useMemo, useEffect, Children } from "react";
 import {
   useSelect,
@@ -82,7 +81,7 @@ const defaultSummaryFormatter = ({
     return label;
   }
   return (
-    <div className="nds-multiselect-tokensList">
+    <div className="nds-multiselect-tokensList" role="list">
       {selectedItems.map((item, i) => {
         const tokenLabel = item.props.tokenLabel || itemToString(item);
         return (
@@ -286,42 +285,6 @@ function MultiSelect({
   });
 
   /**
-   * Render the Clear All button if clearable and there are selected items.
-   * Instead of using absolute positioning, we render it inline so that
-   * the flexbox layout of the trigger naturally reserves space.
-   */
-  const triggerEndContent = useMemo(() => {
-    if (isClearable && selectedItems.length > 0) {
-      return (
-        <span className="nds-multiselect-clearAll">
-          <Button
-            kind="plain"
-            size="xs"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isControlled) {
-                onChangeProp([]);
-              } else {
-                setSelectedItems([]);
-              }
-            }}
-          >
-            {clearLabel}
-          </Button>
-        </span>
-      );
-    }
-    return null;
-  }, [
-    isClearable,
-    selectedItems,
-    isControlled,
-    onChangeProp,
-    setSelectedItems,
-    clearLabel,
-  ]);
-
-  /**
    * Generate the content for the trigger using the summaryFormatter.
    * The formatter receives an object with the relevant arguments.
    */
@@ -342,6 +305,42 @@ function MultiSelect({
     summaryFormatter,
   ]);
 
+  const hasClearAll = isClearable && selectedItems.length > 0;
+
+  // A summary with controls of its own (tokens, "Clear all") can not be nested
+  // inside the trigger button, so it is laid over the trigger as a sibling.
+  // A plain string stays inside the button as its label.
+  const isOverlaid = hasClearAll || typeof triggerLabelContent !== "string";
+  const overlayContent = isOverlaid && (
+    // Not a control: a mouse press here must not take focus from the trigger,
+    // which would close the menu. The controls inside still get their click.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
+    <div
+      className="nds-multiselect-overlay"
+      onMouseDown={(e) => e.preventDefault()}
+    >
+      <div className="nds-multiselect-summary">{triggerLabelContent}</div>
+      {hasClearAll && (
+        <span className="nds-multiselect-clearAll">
+          <Button
+            kind="plain"
+            size="xs"
+            disabled={disabled}
+            onClick={() => {
+              if (isControlled) {
+                onChangeProp([]);
+              } else {
+                setSelectedItems([]);
+              }
+            }}
+          >
+            {clearLabel}
+          </Button>
+        </span>
+      )}
+    </div>
+  );
+
   return (
     <div className="nds-multiselect" data-testid={testId}>
       {/* Hidden input for form submissions */}
@@ -358,14 +357,16 @@ function MultiSelect({
         <DropdownTrigger
           disabled={disabled}
           isOpen={isOpen}
-          labelText={triggerLabelContent}
-          endContent={triggerEndContent}
+          labelText={isOverlaid ? label : triggerLabelContent}
+          overlayContent={overlayContent}
           errorText={errorText}
           labelProps={{
             ...getLabelProps(),
-            style: isClearable
-              ? { display: "block", paddingRight: 80 }
-              : undefined,
+            // still names the trigger when the summary is shown in its place
+            className: cc([
+              "nds-dropdownTrigger-label",
+              { "nds-dropdownTrigger-label--hidden": isOverlaid },
+            ]),
           }}
           {...getToggleButtonProps()}
         />

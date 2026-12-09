@@ -26,10 +26,6 @@
   "src/Drawer/index.stories.jsx > Interaction: Opens on click": [
     "aria-dialog-name"
   ],
-  "src/DropdownTrigger/index.stories.jsx > With Tokens As Start Content": [
-    "aria-required-parent",
-    "nested-interactive"
-  ],
   "src/examples/Cards.stories.jsx > Product Card": [
     "label"
   ],
@@ -87,15 +83,6 @@
   ],
   "src/helper-classes/spacing.stories.jsx > Padding": [
     "select-name"
-  ],
-  "src/MultiSelect/index.stories.jsx > Controlled Selected Items": [
-    "aria-required-parent"
-  ],
-  "src/MultiSelect/index.stories.jsx > Custom Token Values": [
-    "aria-required-parent"
-  ],
-  "src/MultiSelect/index.stories.jsx > Disabled": [
-    "aria-required-parent"
   ],
   "src/MultiSelect/index.stories.jsx > Interaction: Clears all selections": [
     "aria-required-children",

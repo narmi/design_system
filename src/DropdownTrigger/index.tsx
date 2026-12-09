@@ -35,6 +35,12 @@ export interface DropdownTriggerProps extends React.ButtonHTMLAttributes<HTMLBut
   startContent?: ReactNode;
   /** arbitrary JSX to place at the end of the faux input */
   endContent?: ReactNode;
+  /**
+   * JSX laid over the trigger as a sibling of the `button`, sharing its box.
+   * Use this for content with controls of its own, which can not be nested
+   * inside a button. Clicks that miss a control fall through to the trigger.
+   */
+  overlayContent?: ReactNode;
 }
 
 /**
@@ -62,6 +68,7 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
       testId,
       startContent = <></>,
       endContent = <></>,
+      overlayContent,
       ...otherProps
     },
     ref,
@@ -69,7 +76,10 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
     return (
       <>
         <div
-          className={`nds-dropdownTrigger nds-dropdownTrigger--${kind}`}
+          className={cc([
+            `nds-dropdownTrigger nds-dropdownTrigger--${kind}`,
+            { "nds-dropdownTrigger--hasOverlay": Boolean(overlayContent) },
+          ])}
           style={{ minWidth }}
         >
           <button
@@ -116,6 +126,11 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
               />
             )}
           </button>
+          {overlayContent && (
+            <div className="nds-dropdownTrigger-overlay padding--x--s">
+              {overlayContent}
+            </div>
+          )}
         </div>
         {/* Consumers can compose their own error outside the component via hasError */}
         {errorText && <Error error={errorText} />}

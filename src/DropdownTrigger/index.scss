@@ -38,6 +38,40 @@
   text-rendering: geometricPrecision; // match input placeholder weight
 }
 
+// The overlay and the button are siblings in one grid cell, so the button
+// grows with the overlay as its content wraps.
+.nds-dropdownTrigger--hasOverlay {
+  display: grid;
+  grid-template-areas: "field";
+  align-items: stretch;
+
+  > .nds-dropdownTrigger-button,
+  > .nds-dropdownTrigger-overlay {
+    grid-area: field;
+  }
+}
+
+.nds-dropdownTrigger-overlay {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  box-sizing: border-box;
+  padding-block: var(--space-xs);
+  margin-right: rem(26px); // make room for the chevron
+  color: var(--font-color-secondary);
+  text-rendering: geometricPrecision; // match the label
+
+  // clicks fall through to the trigger unless they land on a control
+  pointer-events: none;
+  :is(button, a, input, select, textarea, [role="button"], [tabindex]) {
+    pointer-events: auto;
+  }
+}
+
+.nds-dropdownTrigger-label--hidden {
+  @extend %a11y-visually-hide;
+}
+
 .nds-dropdownTrigger-tokens {
   display: inline-flex;
   flex-wrap: wrap;

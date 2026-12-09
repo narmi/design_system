@@ -57,6 +57,57 @@ describe("MultiSelect", () => {
     expect(screen.getByRole("listbox")).not.toBeEmptyDOMElement();
   });
 
+  describe("controls in the trigger", () => {
+    const renderWithSelection = (props = {}) =>
+      renderMultiSelect({
+        selectedItems: ["uno"],
+        isClearable: true,
+        ...props,
+      });
+
+    it("renders token and clear controls outside the trigger button", () => {
+      renderWithSelection();
+      const trigger = screen.getByRole("combobox");
+
+      expect(trigger.querySelector("button, [role='button']")).toBeNull();
+      expect(trigger).not.toContainElement(
+        screen.getByRole("button", { name: "Remove uno" }),
+      );
+      expect(trigger).not.toContainElement(
+        screen.getByRole("button", { name: "Clear all" }),
+      );
+    });
+
+    it("keeps the field label as the trigger's name", () => {
+      renderWithSelection();
+      expect(screen.getByRole("combobox", { name: "Numbers" })).toBeVisible();
+    });
+
+    it("clears without toggling the menu", () => {
+      const onSelectedItemsChange = vi.fn();
+      renderWithSelection({ onSelectedItemsChange });
+
+      fireEvent.click(screen.getByRole("button", { name: "Clear all" }));
+
+      expect(onSelectedItemsChange).toHaveBeenCalledWith([]);
+      expect(screen.getByRole("combobox")).toHaveAttribute(
+        "aria-expanded",
+        "false",
+      );
+    });
+
+    it("keeps a string summary inside the trigger as its label", () => {
+      renderMultiSelect({
+        selectedItems: ["uno"],
+        summaryFormatter: ({ selectedItems }) =>
+          `${selectedItems.length} selected`,
+      });
+      expect(
+        screen.getByRole("combobox", { name: "1 selected" }),
+      ).toBeInTheDocument();
+    });
+  });
+
   describe("notifications in StrictMode", () => {
     // StrictMode replays reducers; a change callback invoked inside
     // downshift's `stateReducer` would run twice for a single user action.

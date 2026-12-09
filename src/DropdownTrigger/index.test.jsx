@@ -53,6 +53,19 @@ describe("DropdownTrigger", () => {
     expect(screen.getByText("Account")).toHaveAttribute("for", "somefield");
   });
 
+  it("renders overlayContent as a sibling of the button", () => {
+    render(
+      <DropdownTrigger
+        labelText="Account"
+        overlayContent={<button type="button">Remove</button>}
+      />,
+    );
+    const trigger = screen.getByTestId("dropdownTriggerButton");
+    const nested = screen.getByRole("button", { name: "Remove" });
+    expect(trigger).not.toContainElement(nested);
+    expect(trigger.parentElement).toContainElement(nested);
+  });
+
   it("spreads extra props onto the button element", () => {
     render(<DropdownTrigger labelText="Account" aria-haspopup="true" />);
     expect(screen.getByTestId("dropdownTriggerButton")).toHaveAttribute(

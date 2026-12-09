@@ -26,6 +26,7 @@ import { FIELD_MASKS } from "./masks";
  * <Field.Combobox label="State" value={state} onChange={setState}>
  *   <Field.Combobox.Item value="AL">Alabama</Field.Combobox.Item>
  *   <Field.Combobox.Item value="AK">Alaska</Field.Combobox.Item>
+ *   <Field.Combobox.Action label="Add a state" onSelect={openStateForm} />
  * </Field.Combobox>
  * ```
  */

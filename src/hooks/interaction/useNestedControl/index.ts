@@ -7,11 +7,11 @@ import { useEffect, useState } from "react";
 const CONTROL_SELECTOR = [
   "button",
   "a[href]",
-  "input",
+  'input:not([type="hidden"])',
   "select",
   "textarea",
   "summary",
-  '[tabindex]:not([tabindex="-1"])',
+  '[tabindex]:not([tabindex="-1"]):not(input[type="hidden"])',
 ].join(",");
 
 /**

@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.39.2](https://github.com/narmi/design_system/compare/v6.39.1...v6.39.2) (2026-12-09)
+
+### fix
+
+* **Table:** only show pinned column shadows while content scrolls beneath them [NDS-3602] ([26d9f29](https://github.com/narmi/design_system/commit/26d9f294555762428961b305f2af250302f523e2))
+
 ## [6.39.1](https://github.com/narmi/design_system/compare/v6.39.0...v6.39.1) (2026-12-09)
 
 ### fix

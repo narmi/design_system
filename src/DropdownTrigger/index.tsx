@@ -31,9 +31,16 @@ export interface DropdownTriggerProps extends React.ButtonHTMLAttributes<HTMLBut
   minWidth?: string;
   /** Optional value for `data-testid` attribute */
   testId?: string;
-  /** arbitrary JSX to place at the start of the faux input */
+  /**
+   * Arbitrary JSX to place at the start of the faux input.
+   * Rendered as a sibling of the `button`, laid over it, so it may hold
+   * controls of its own. Clicks that miss a control fall through to the trigger.
+   */
   startContent?: ReactNode;
-  /** arbitrary JSX to place at the end of the faux input */
+  /**
+   * Arbitrary JSX to place at the end of the faux input.
+   * Rendered as a sibling of the `button`, like `startContent`.
+   */
   endContent?: ReactNode;
 }
 
@@ -60,16 +67,22 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
       minWidth = "auto",
       kind = "default",
       testId,
-      startContent = <></>,
-      endContent = <></>,
+      startContent,
+      endContent,
       ...otherProps
     },
     ref,
   ) => {
+    const hasStart = Boolean(startContent);
+    const hasEnd = Boolean(endContent);
+
     return (
       <>
         <div
-          className={`nds-dropdownTrigger nds-dropdownTrigger--${kind}`}
+          className={cc([
+            `nds-dropdownTrigger nds-dropdownTrigger--${kind}`,
+            { "nds-dropdownTrigger--hasSlots": hasStart || hasEnd },
+          ])}
           style={{ minWidth }}
         >
           <button
@@ -91,7 +104,6 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
             type="button"
             {...otherProps}
           >
-            {startContent}
             {labelText && (
               <label className="nds-dropdownTrigger-label" {...labelProps}>
                 {labelText}
@@ -104,7 +116,6 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
                     {displayValue}
                   </span>
                 )}
-            {endContent}
             {showOpenIndicator && !disabled && (
               <span
                 role="img"
@@ -116,6 +127,17 @@ const DropdownTrigger = forwardRef<HTMLButtonElement, DropdownTriggerProps>(
               />
             )}
           </button>
+          {/* Slots are siblings of the button, never children, so they can hold controls */}
+          {hasStart && (
+            <div className="nds-dropdownTrigger-slot nds-dropdownTrigger-slot--start">
+              {startContent}
+            </div>
+          )}
+          {hasEnd && (
+            <div className="nds-dropdownTrigger-slot nds-dropdownTrigger-slot--end">
+              {endContent}
+            </div>
+          )}
         </div>
         {/* Consumers can compose their own error outside the component via hasError */}
         {errorText && <Error error={errorText} />}

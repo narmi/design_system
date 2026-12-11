@@ -38,6 +38,63 @@
   text-rendering: geometricPrecision; // match input placeholder weight
 }
 
+// `startContent` and `endContent` are siblings of the button, laid over it.
+// The button spans every column and takes them as a subgrid, so its label
+// lines up between the slots, and it grows with the slots as they wrap.
+.nds-dropdownTrigger.nds-dropdownTrigger--hasSlots {
+  display: grid;
+  grid-template-columns:
+    [start] auto [main] minmax(0, 1fr)
+    [end] auto [chevron] auto;
+  align-items: stretch;
+
+  > .nds-dropdownTrigger-button {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: subgrid;
+    align-content: center;
+
+    > * {
+      grid-column: main;
+    }
+
+    > .nds-dropdownTrigger-chevron {
+      grid-column: chevron;
+      grid-row: 1 / span 2; // beside both the label and the value
+      align-self: center;
+      position: static;
+      transform: none;
+    }
+  }
+}
+
+.nds-dropdownTrigger-slot {
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  padding: var(--space-xs) var(--space-xs) var(--space-xs) var(--space-s);
+
+  // clicks fall through to the trigger unless they land on a control
+  pointer-events: none;
+  :is(button, a, input, select, textarea, [tabindex]) {
+    pointer-events: auto;
+  }
+
+  &--start {
+    grid-column: start;
+  }
+
+  &--end {
+    grid-column: end;
+  }
+}
+
+.nds-dropdownTrigger-label--hidden {
+  @extend %a11y-visually-hide;
+}
+
 .nds-dropdownTrigger-tokens {
   display: inline-flex;
   flex-wrap: wrap;

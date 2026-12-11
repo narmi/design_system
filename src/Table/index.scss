@@ -1,5 +1,6 @@
 .nds-table {
   --pinned-column-border: oklch(0% 0 0 / 0.06);
+  --pinned-shadow-distance: 16px;
   --animation-duration: 400ms;
   display: grid;
   grid-auto-rows: auto;
@@ -122,6 +123,16 @@
   opacity: 0;
 }
 
+// A view timeline is used over a scroll timeline
+// because it stays active when nothing overflows; a scroll timeline goes
+// inactive and holds its last value. Browsers without scroll-driven animations
+// keep the shadow on at all times.
+@supports (animation-timeline: view()) {
+  :is(.nds-table--pinned-start, .nds-table--pinned-end) .nds-table-row {
+    view-timeline: --nds-table-row inline;
+  }
+}
+
 // Pinned start column
 .nds-table--pinned-start {
   .nds-table-row > :is(.nds-table-cell, .nds-table-cell-wrapper):first-child {
@@ -130,6 +141,15 @@
     z-index: 2;
     border-inline-end: 1px solid var(--pinned-column-border);
     box-shadow: var(--elevation-middle);
+
+    @supports (animation-timeline: view()) {
+      border-color: transparent;
+      box-shadow: none;
+      animation: nds-table-pin-shadow-in linear both;
+      animation-timeline: --nds-table-row;
+      animation-range: exit-crossing 0 exit-crossing
+        var(--pinned-shadow-distance);
+    }
   }
   .nds-table-body
     .nds-table-row
@@ -146,11 +166,34 @@
     z-index: 2;
     border-inline-start: 1px solid var(--pinned-column-border);
     box-shadow: var(--elevation-middle);
+
+    @supports (animation-timeline: view()) {
+      border-color: transparent;
+      box-shadow: none;
+      animation: nds-table-pin-shadow-out linear both;
+      animation-timeline: --nds-table-row;
+      animation-range: entry-crossing calc(100% - var(--pinned-shadow-distance))
+        entry-crossing 100%;
+    }
   }
   .nds-table-body
     .nds-table-row
     > :is(.nds-table-cell, .nds-table-cell-wrapper):last-child {
     background-color: var(--color-white);
+  }
+}
+
+@keyframes nds-table-pin-shadow-in {
+  to {
+    border-color: var(--pinned-column-border);
+    box-shadow: var(--elevation-middle);
+  }
+}
+
+@keyframes nds-table-pin-shadow-out {
+  from {
+    border-color: var(--pinned-column-border);
+    box-shadow: var(--elevation-middle);
   }
 }
 

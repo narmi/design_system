@@ -3,6 +3,63 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.39.3](https://github.com/narmi/design_system/compare/v6.39.2...v6.39.3) (2026-12-11)
+
+### ci
+
+* check bundle size against a budget [NDS-3100] ([eac7171](https://github.com/narmi/design_system/commit/eac71716be7cd329ff1fcc974f9d5253e25c6739))
+
+### fix
+
+* **MultiSelect:** close the menu when a token or Clear all is used [NDS-1623] ([741e34a](https://github.com/narmi/design_system/commit/741e34ae7d9aa3a81fbca1af95b7929b7cb63a3b))
+* **MultiSelect:** move tokens and Clear all out of the trigger button [NDS-1623] ([94cdc9a](https://github.com/narmi/design_system/commit/94cdc9a76efcdff7dba92f144a2a3f7ffb9b8310))
+* **DropdownTrigger:** render startContent and endContent beside the button [NDS-1623] ([a81ecc3](https://github.com/narmi/design_system/commit/a81ecc30a5d98e23c67f94a60b2c4a803a043de2))
+
+### refactor
+
+* **DropdownTrigger:** check slot content by truthiness [NDS-1623] ([c19d87d](https://github.com/narmi/design_system/commit/c19d87ddbe459e0d3a4971dcdc4406111f44cb23))
+* **DropdownTrigger:** give the chevron its own column beside slots [NDS-1623] ([1e33347](https://github.com/narmi/design_system/commit/1e33347bff0f6062241a477bc19b116139d07822))
+
+## [6.39.2](https://github.com/narmi/design_system/compare/v6.39.1...v6.39.2) (2026-12-09)
+
+### fix
+
+* **Table:** only show pinned column shadows while content scrolls beneath them [NDS-3602] ([26d9f29](https://github.com/narmi/design_system/commit/26d9f294555762428961b305f2af250302f523e2))
+
+## [6.39.1](https://github.com/narmi/design_system/compare/v6.39.0...v6.39.1) (2026-12-09)
+
+### fix
+
+* **useNestedControl:** follow content that re-renders on its own ([ea8966d](https://github.com/narmi/design_system/commit/ea8966d886265bfcb5b26dbcd59e5c6eba190c17))
+* **Popover:** stop the trigger wrapper from double-toggling on Enter ([abb90b5](https://github.com/narmi/design_system/commit/abb90b5170f23cc1f9f879209f34853bd6fe1ed7))
+
+### refactor
+
+* **Popover:** move control detection into a useNestedControl hook ([4af59ca](https://github.com/narmi/design_system/commit/4af59caecb07c81c301508b8ceefe4f0c05d9552))
+
+## [6.39.0](https://github.com/narmi/design_system/compare/v6.38.9...v6.39.0) (2026-12-09)
+
+### docs
+
+* **Field.Combobox:** add Field.Combobox.Action stories and example ([62fb292](https://github.com/narmi/design_system/commit/62fb292a5a367154178a1244e1175e139ba574f2))
+
+### feat
+
+* **Field.Combobox:** add Field.Combobox.Action ([1dbf05f](https://github.com/narmi/design_system/commit/1dbf05ffe4a7587e09bec2d04f8114510b0672ad))
+
+### fix
+
+* **Field.Combobox:** run a highlighted action on Tab, like Combobox.Action ([adcd189](https://github.com/narmi/design_system/commit/adcd1890be0170da548cccc95094bf685061add3))
+
+### refactor
+
+* **Field.Combobox:** render the action's plus icon as an <i> like other Field icons ([7159bdc](https://github.com/narmi/design_system/commit/7159bdc3ead8885c85edb1bfbd1acd8cab822c75))
+
+### test
+
+* **Field.Combobox:** cover Field.Combobox.Action ([88c1915](https://github.com/narmi/design_system/commit/88c19157213dba991b66d82514a9bad77d32148b))
+* **Field.Combobox:** reuse ControlledField for the action tests ([24c13cf](https://github.com/narmi/design_system/commit/24c13cf64c850c3fb58b1c593859c7f1dfc8c09c))
+
 ## [6.38.9](https://github.com/narmi/design_system/compare/v6.38.8...v6.38.9) (2026-11-23)
 
 ### fix

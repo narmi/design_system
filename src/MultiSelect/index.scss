@@ -25,16 +25,20 @@
   }
 }
 
+// a summary that is not the default token list reads like the label
+.nds-multiselect-summary {
+  min-width: 0;
+  color: var(--font-color-secondary);
+  text-rendering: geometricPrecision;
+}
+
 .nds-multiselect-tokensList {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-xs) var(--space-s);
-  margin-right: var(--space-s); // make room for the right caret
 }
 
-.nds-multiselect-clearAll {
-  position: absolute;
-  right: 38px;
-  top: 50%;
-  transform: translateY(-50%);
+// let a token truncate instead of running under "Clear all"
+.nds-multiselect-tokensList > .nds-fieldToken {
+  max-width: min(100%, rem(300px));
 }

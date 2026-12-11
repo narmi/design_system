@@ -40,6 +40,7 @@ export type {
   UseFocusTrapOptions,
   UseFocusTrapResult,
 } from "./interaction/useFocusTrap";
+export { default as useNestedControl } from "./interaction/useNestedControl";
 export { default as useOnClickOutside } from "./interaction/useOnClickOutside";
 
 // layout

@@ -3,6 +3,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import cc from "classcat";
 import useFocusTrap from "../hooks/interaction/useFocusTrap";
 import useDismiss from "../hooks/interaction/useDismiss";
+import useNestedControl from "../hooks/interaction/useNestedControl";
 import useDropdownLayer from "../hooks/layout/useDropdownLayer";
 import type { Placement } from "../hooks/layout/useDropdownLayer";
 
@@ -104,7 +105,7 @@ const Popover = ({
     onUserDismiss();
   }, [onUserDismiss]);
 
-  const togglePopover = (event: React.MouseEvent) => {
+  const togglePopover = (event: React.SyntheticEvent) => {
     event.stopPropagation();
     if (isControlled) {
       if (isOpen) {
@@ -117,10 +118,12 @@ const Popover = ({
     }
   };
 
-  const handleKeyDown = ({ key }: React.KeyboardEvent) => {
-    if (key === "Enter") {
-      setOpen(true);
-      onUserEnable();
+  // Only for plain trigger content. A native control inside the wrapper
+  // turns Enter and Space into a click, which `togglePopover` already handles.
+  const handleKeyDown = (event: React.KeyboardEvent) => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault(); // Space would scroll the page
+      togglePopover(event);
     }
   };
 
@@ -133,7 +136,7 @@ const Popover = ({
     placement: side,
   });
 
-  const { ref: anchorRef, style: anchorStyle, ...anchorRest } = anchorProps;
+  const { ref: anchorRef, style: anchorStyle } = anchorProps;
   const { ref: layerRef, ...layerRest } = layerProps;
   const trapRef = useRef<HTMLDivElement>(null);
   const { trapProps } = useFocusTrap({
@@ -144,6 +147,18 @@ const Popover = ({
     returnFocus: false,
   });
   useDismiss({ isOpen: shouldRenderPopover, onDismiss: closePopover });
+
+  // The control inside the trigger content, if it has one. Without one the
+  // wrapper has to be the button.
+  const control = useNestedControl(
+    anchorRef as React.RefObject<HTMLElement | null>,
+  );
+  const isWrapperTrigger = control === null;
+
+  useEffect(() => {
+    control?.setAttribute("aria-haspopup", "true");
+    control?.setAttribute("aria-expanded", String(shouldRenderPopover));
+  }, [control, shouldRenderPopover]);
 
   useEffect(() => {
     if (!shouldRenderPopover) return;
@@ -169,18 +184,23 @@ const Popover = ({
 
   return (
     <>
+      {/* The click handler is delegation, not a control: activating the
+          trigger inside bubbles a click here. The wrapper is only a button
+          itself when its content has no control. */}
+      {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
       <div
         ref={anchorRef as React.Ref<HTMLDivElement>}
-        {...anchorRest}
         style={{ ...anchorStyle, display: wrapperDisplay }}
         onClick={togglePopover}
-        onKeyDown={handleKeyDown}
-        role="button"
-        tabIndex={0}
         className="nds-popover-trigger"
         data-testid="nds-popover-trigger"
-        aria-haspopup="true"
-        aria-expanded={shouldRenderPopover}
+        {...(isWrapperTrigger && {
+          onKeyDown: handleKeyDown,
+          role: "button",
+          tabIndex: 0,
+          "aria-haspopup": "true",
+          "aria-expanded": shouldRenderPopover,
+        })}
       >
         {/* Support both legacy (children) and standard (render prop) triggers */}
         {hasChildren ? children : renderTrigger(isOpen)}

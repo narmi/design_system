@@ -3,6 +3,23 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.39.3](https://github.com/narmi/design_system/compare/v6.39.2...v6.39.3) (2026-12-11)
+
+### ci
+
+* check bundle size against a budget [NDS-3100] ([eac7171](https://github.com/narmi/design_system/commit/eac71716be7cd329ff1fcc974f9d5253e25c6739))
+
+### fix
+
+* **MultiSelect:** close the menu when a token or Clear all is used [NDS-1623] ([741e34a](https://github.com/narmi/design_system/commit/741e34ae7d9aa3a81fbca1af95b7929b7cb63a3b))
+* **MultiSelect:** move tokens and Clear all out of the trigger button [NDS-1623] ([94cdc9a](https://github.com/narmi/design_system/commit/94cdc9a76efcdff7dba92f144a2a3f7ffb9b8310))
+* **DropdownTrigger:** render startContent and endContent beside the button [NDS-1623] ([a81ecc3](https://github.com/narmi/design_system/commit/a81ecc30a5d98e23c67f94a60b2c4a803a043de2))
+
+### refactor
+
+* **DropdownTrigger:** check slot content by truthiness [NDS-1623] ([c19d87d](https://github.com/narmi/design_system/commit/c19d87ddbe459e0d3a4971dcdc4406111f44cb23))
+* **DropdownTrigger:** give the chevron its own column beside slots [NDS-1623] ([1e33347](https://github.com/narmi/design_system/commit/1e33347bff0f6062241a477bc19b116139d07822))
+
 ## [6.39.2](https://github.com/narmi/design_system/compare/v6.39.1...v6.39.2) (2026-12-09)
 
 ### fix

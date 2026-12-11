@@ -1,4 +1,4 @@
-import React, { useMemo, useEffect, Children } from "react";
+import React, { useMemo, useEffect, useRef, Children } from "react";
 import {
   useSelect,
   useMultipleSelection,
@@ -194,6 +194,8 @@ function MultiSelect({
     [children],
   );
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   // Determine if the component is controlled.
   const isControlled = selectedItemsProp !== undefined;
 
@@ -312,19 +314,13 @@ function MultiSelect({
   // button, and the field label stays in the button to name it.
   const isSummaryInSlot = typeof triggerLabelContent !== "string";
 
-  // A mouse press on a slot control must not take focus from the trigger,
-  // which would close the menu. The control still gets its click.
-  const keepTriggerFocus = (e: React.MouseEvent) => e.preventDefault();
-
-  /* eslint-disable jsx-a11y/no-static-element-interactions */
+  // Slot controls sit outside the trigger button, so using one closes the menu.
   const triggerStartContent = isSummaryInSlot && (
-    <div className="nds-multiselect-summary" onMouseDown={keepTriggerFocus}>
-      {triggerLabelContent}
-    </div>
+    <div className="nds-multiselect-summary">{triggerLabelContent}</div>
   );
 
   const triggerEndContent = hasClearAll && (
-    <span className="nds-multiselect-clearAll" onMouseDown={keepTriggerFocus}>
+    <span className="nds-multiselect-clearAll">
       <Button
         kind="plain"
         size="xs"
@@ -335,13 +331,14 @@ function MultiSelect({
           } else {
             setSelectedItems([]);
           }
+          // this button unmounts once nothing is selected
+          triggerRef.current?.focus();
         }}
       >
         {clearLabel}
       </Button>
     </span>
   );
-  /* eslint-enable jsx-a11y/no-static-element-interactions */
 
   return (
     <div className="nds-multiselect" data-testid={testId}>
@@ -371,7 +368,7 @@ function MultiSelect({
               { "nds-dropdownTrigger-label--hidden": isSummaryInSlot },
             ]),
           }}
-          {...getToggleButtonProps()}
+          {...getToggleButtonProps({ ref: triggerRef })}
         />
       </div>
       <div

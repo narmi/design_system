@@ -53,6 +53,22 @@ describe("DropdownTrigger", () => {
     expect(screen.getByText("Account")).toHaveAttribute("for", "somefield");
   });
 
+  it("renders startContent and endContent as siblings of the button", () => {
+    render(
+      <DropdownTrigger
+        labelText="Account"
+        startContent={<button type="button">Remove</button>}
+        endContent={<button type="button">Clear</button>}
+      />,
+    );
+    const trigger = screen.getByTestId("dropdownTriggerButton");
+    ["Remove", "Clear"].forEach((name) => {
+      const control = screen.getByRole("button", { name });
+      expect(trigger).not.toContainElement(control);
+      expect(trigger.parentElement).toContainElement(control);
+    });
+  });
+
   it("spreads extra props onto the button element", () => {
     render(<DropdownTrigger labelText="Account" aria-haspopup="true" />);
     expect(screen.getByTestId("dropdownTriggerButton")).toHaveAttribute(

@@ -43,9 +43,9 @@ export const WithTokensAsStartContent = () => {
 
   return (
     <DropdownTrigger
-      displayValue={null}
+      aria-label="Cities"
       startContent={
-        <span className="nds-dropdownTrigger-tokens padding--y--xs">
+        <span className="nds-dropdownTrigger-tokens" role="list">
           {tokens.map((label) => (
             <FieldToken
               key={label}
@@ -62,7 +62,7 @@ WithTokensAsStartContent.parameters = {
   docs: {
     description: {
       story:
-        "The `startContent` and `endContent` props may be used to render arbitrary JSX, like tokens and icons.",
+        "The `startContent` and `endContent` props may be used to render arbitrary JSX, like tokens and icons. They render beside the trigger's `button`, not inside it, so they may hold controls of their own.",
     },
   },
 };

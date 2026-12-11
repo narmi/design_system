@@ -1,5 +1,4 @@
-/* eslint-disable jsx-a11y/no-noninteractive-tabindex */
-import React, { useMemo, useEffect, Children } from "react";
+import React, { useMemo, useEffect, useRef, Children } from "react";
 import {
   useSelect,
   useMultipleSelection,
@@ -82,7 +81,7 @@ const defaultSummaryFormatter = ({
     return label;
   }
   return (
-    <div className="nds-multiselect-tokensList">
+    <div className="nds-multiselect-tokensList" role="list">
       {selectedItems.map((item, i) => {
         const tokenLabel = item.props.tokenLabel || itemToString(item);
         return (
@@ -195,6 +194,8 @@ function MultiSelect({
     [children],
   );
 
+  const triggerRef = useRef<HTMLButtonElement>(null);
+
   // Determine if the component is controlled.
   const isControlled = selectedItemsProp !== undefined;
 
@@ -286,42 +287,6 @@ function MultiSelect({
   });
 
   /**
-   * Render the Clear All button if clearable and there are selected items.
-   * Instead of using absolute positioning, we render it inline so that
-   * the flexbox layout of the trigger naturally reserves space.
-   */
-  const triggerEndContent = useMemo(() => {
-    if (isClearable && selectedItems.length > 0) {
-      return (
-        <span className="nds-multiselect-clearAll">
-          <Button
-            kind="plain"
-            size="xs"
-            onClick={(e) => {
-              e.stopPropagation();
-              if (isControlled) {
-                onChangeProp([]);
-              } else {
-                setSelectedItems([]);
-              }
-            }}
-          >
-            {clearLabel}
-          </Button>
-        </span>
-      );
-    }
-    return null;
-  }, [
-    isClearable,
-    selectedItems,
-    isControlled,
-    onChangeProp,
-    setSelectedItems,
-    clearLabel,
-  ]);
-
-  /**
    * Generate the content for the trigger using the summaryFormatter.
    * The formatter receives an object with the relevant arguments.
    */
@@ -342,6 +307,39 @@ function MultiSelect({
     summaryFormatter,
   ]);
 
+  const hasClearAll = isClearable && selectedItems.length > 0;
+
+  // A plain string summary is the trigger's label. Anything else (the default
+  // token list, custom JSX) may hold controls, so it goes in a slot beside the
+  // button, and the field label stays in the button to name it.
+  const isSummaryInSlot = typeof triggerLabelContent !== "string";
+
+  // Slot controls sit outside the trigger button, so using one closes the menu.
+  const triggerStartContent = isSummaryInSlot && (
+    <div className="nds-multiselect-summary">{triggerLabelContent}</div>
+  );
+
+  const triggerEndContent = hasClearAll && (
+    <span className="nds-multiselect-clearAll">
+      <Button
+        kind="plain"
+        size="xs"
+        disabled={disabled}
+        onClick={() => {
+          if (isControlled) {
+            onChangeProp([]);
+          } else {
+            setSelectedItems([]);
+          }
+          // this button unmounts once nothing is selected
+          triggerRef.current?.focus();
+        }}
+      >
+        {clearLabel}
+      </Button>
+    </span>
+  );
+
   return (
     <div className="nds-multiselect" data-testid={testId}>
       {/* Hidden input for form submissions */}
@@ -358,16 +356,19 @@ function MultiSelect({
         <DropdownTrigger
           disabled={disabled}
           isOpen={isOpen}
-          labelText={triggerLabelContent}
+          labelText={isSummaryInSlot ? label : triggerLabelContent}
+          startContent={triggerStartContent}
           endContent={triggerEndContent}
           errorText={errorText}
           labelProps={{
             ...getLabelProps(),
-            style: isClearable
-              ? { display: "block", paddingRight: 80 }
-              : undefined,
+            // still names the trigger when the summary is shown in its place
+            className: cc([
+              "nds-dropdownTrigger-label",
+              { "nds-dropdownTrigger-label--hidden": isSummaryInSlot },
+            ]),
           }}
-          {...getToggleButtonProps()}
+          {...getToggleButtonProps({ ref: triggerRef })}
         />
       </div>
       <div

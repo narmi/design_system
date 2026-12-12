@@ -78,11 +78,6 @@
   "src/helper-classes/spacing.stories.jsx > Padding": [
     "select-name"
   ],
-  "src/MultiSelect/index.stories.jsx > Interaction: Clears all selections": [
-    "aria-required-children",
-    "aria-required-parent",
-    "list"
-  ],
   "src/MultiSelect/index.stories.jsx > Interaction: Opens on click": [
     "aria-required-children",
     "aria-required-parent",

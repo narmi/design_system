@@ -91,7 +91,8 @@ export const SelectMultiple = {
 };
 
 /**
- * Interaction test verifying the "Clear all" button deselects all items.
+ * Interaction test verifying the "Clear all" button deselects all items,
+ * closes the menu and returns focus to the trigger.
  */
 export const ClearsAll = {
   name: "Interaction: Clears all selections",
@@ -110,14 +111,16 @@ export const ClearsAll = {
       ),
     );
 
-    // clear all selections
+    // clear all selections; the button unmounts and the menu closes
     await userEvent.click(canvas.getByRole("button", { name: /clear all/i }));
     await waitFor(() =>
-      expect(screen.getByRole("option", { name: /coffee/i })).toHaveAttribute(
-        "aria-selected",
-        "false",
-      ),
+      expect(
+        canvas.queryByRole("button", { name: /clear all/i }),
+      ).not.toBeInTheDocument(),
     );
+    const trigger = canvas.getByRole("combobox");
+    expect(trigger).toHaveAttribute("aria-expanded", "false");
+    expect(trigger).toHaveFocus();
   },
 };
 

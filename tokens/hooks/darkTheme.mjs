@@ -1,3 +1,8 @@
+/**
+* NDS provides a default value for `--theme` tokens, so for the sake of documentation,
+* we also build a lightened version of theme colors here.
+* In practice, the consumer will be setting this in CSS var overrides using whatever method they see fit.
+*/
 import tinycolor from "tinycolor2";
 
 /**

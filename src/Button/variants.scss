@@ -1,29 +1,29 @@
-%btn-kind-primary {
-  background-color: var(--theme-primary);
+@import "../base-styles/scss-utils.scss";
 
-  &:hover {
-    text-decoration: none;
-    filter: opacity(80%);
-  }
+// Light: a white label, as the primary theme color has always been dark.
+// Dark: the theme color could be anything, so pick the label by contrast.
+@mixin btn-primary-label {
+  color: var(--color-white);
 
-  // Our "light mode" primary button labels have always expected a dark bg
-  // with white text. The dark mode primary theme color could be _anything_ so let's use
-  // CSS color contrast to set an appropriately contrasting text color
-  &,
-  &:hover {
-    color: var(--color-white);
-
-    // no `contrast-color()` yet (Safari 18): assume a light theme color in dark
-    @supports (color: light-dark(red, red)) {
-      color: light-dark(var(--color-white), var(--bgColor-white));
-    }
+  @include colorSchemeDark {
+    // no `contrast-color()` yet (Safari 18): assume a light theme color
+    color: var(--bgColor-white);
 
     @supports (color: contrast-color(red)) {
-      color: light-dark(
-        var(--color-white),
-        contrast-color(var(--theme-primary))
-      );
+      color: contrast-color(var(--theme-primary));
     }
+  }
+}
+
+%btn-kind-primary {
+  @include btn-primary-label;
+  background-color: var(--theme-primary);
+
+  // The label color is repeated so it outranks link hover styles.
+  &:hover {
+    @include btn-primary-label;
+    text-decoration: none;
+    filter: opacity(80%);
   }
 }
 

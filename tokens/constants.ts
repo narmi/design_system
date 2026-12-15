@@ -79,7 +79,7 @@ export const cvdSourceDir = ({ value }: ColorVisionDeficiency): string =>
  * for CVD, so these are attribute-only modes driven by `CVD_ATTRIBUTE`.
  *
  * The override values live as style-dictionary sources in `tokens/semantic/cvd-*`
- * (one folder per `value`); they re-base the primitive `color.system.*` status
+ * (one folder per `value`); they re-base the `color.system.*` status
  * tokens so any consumer of `--color-*` picks up the CVD-safe value. This entry
  * only carries the selector/label metadata that has no home in a token JSON.
  *

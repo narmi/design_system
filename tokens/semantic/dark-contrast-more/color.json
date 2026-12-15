@@ -18,6 +18,16 @@
     }
   },
   "color": {
+    "system": {
+      "successDark": { "value": "{color.status.green200}" },
+      "successLight": { "value": "{color.status.green950}" },
+      "warnDark": { "value": "{color.status.amber200}" },
+      "warnLight": { "value": "{color.status.amber950}" },
+      "infoDark": { "value": "{color.status.blue200}" },
+      "infoLight": { "value": "{color.status.blue950}" },
+      "errorDark": { "value": "{color.status.red200}" },
+      "errorLight": { "value": "{color.status.red950}" }
+    },
     "background": {
       "white": { "value": "#000000" },
       "snowGrey": { "value": "#000000" },

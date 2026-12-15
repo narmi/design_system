@@ -255,9 +255,9 @@ function appendModeConfig(
     fs.appendFileSync(`${cssDir}${file}.scss`, block);
   };
   return {
-    // The base sources are included only so theme tokens (and the references
-    // behind them) are available; `isSource` marks this mode's own tokens.
-    include: darkTheme ? baseSources : [],
+    // The base sources are included only so this mode can reference
+    // primitives and read the theme tokens; `isSource` marks its own tokens.
+    include: baseSources,
     source: [path.resolve(__dirname, `semantic/${sourceDir}/**/*.json`)],
     hooks: {
       transforms,

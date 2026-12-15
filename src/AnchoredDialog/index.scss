@@ -10,7 +10,7 @@
   // based on the width of the content, not exceeding half the viewport.
   width: clamp(200px, max-content, 50vw);
 
-  background: var(--color-white);
+  background: var(--bgColor-white);
 }
 
 .nds-anchoredDialog-inner {

@@ -26,7 +26,7 @@
   position: relative;
   height: rem(20px);
   width: rem(20px);
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   border: 1px solid var(--color-mediumGrey);
   border-radius: 50%;
 
@@ -72,7 +72,7 @@
   border: 1px solid var(--border-color-default);
   padding: var(--space-default);
   border-radius: var(--border-radius-default);
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   width: 100%;
   color: var(--theme-primary);
   font-weight: var(--font-weight-bold) !important;

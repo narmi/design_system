@@ -16,11 +16,18 @@ import { filters } from "./hooks/filters.mjs";
 import { formats } from "./hooks/formats.mjs";
 import {
   COLOR_MODES,
+  COLOR_SCHEME_OPT_IN_SELECTOR,
   COLOR_VISION_DEFICIENCIES,
   cvdSelectors,
   cvdSourceDir,
 } from "./constants.js";
-import { buildModeCSS } from "./modes.js";
+import { darkThemeRgb } from "./hooks/darkTheme.mjs";
+import { buildDarkThemeCSS, buildModeCSS, DARK_THEME_COLORS } from "./modes.js";
+import type {
+  BuildModeCSSOptions,
+  DarkThemeColor,
+  ModeCondition,
+} from "./modes.js";
 import type { ColorVisionDeficiency } from "./constants.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -221,6 +228,153 @@ function cvdConfig(cvd: ColorVisionDeficiency): Config {
   };
 }
 
+// ─── Dark mode configs ───────────────────────────────────────────────────────
+
+/**
+ * Builds a style-dictionary config that compiles one `semantic/<dir>` source
+ * and appends its tokens to the CSS/SCSS distributions as the override blocks
+ * `mode` describes, mirroring the high contrast setup.
+ *
+ * The RGB list distribution (`rgbColors.css`) holds its own version of each
+ * mode: the same blocks are appended there with the mode's `--rgb-*` values.
+ *
+ * With `darkTheme`, both distributions also get the dark theme colors: default
+ * `--theme-*-dark` / `--theme-rgb-*-dark` values on `:root`, and blocks that
+ * point the theme colors at them while the mode is on (`buildDarkThemeCSS`).
+ */
+function appendModeConfig(
+  sourceDir: string,
+  mode: Omit<BuildModeCSSOptions, "tokens">,
+  { darkTheme }: { darkTheme?: ModeCondition & { selector: string } } = {},
+): Config {
+  const action = `append-${sourceDir}`;
+  const rgbAction = `${action}-rgb`;
+  const append = (file: string, block: string) => {
+    const cssDir = getBuildPath("css");
+    fs.appendFileSync(`${cssDir}${file}.css`, block);
+    fs.appendFileSync(`${cssDir}${file}.scss`, block);
+  };
+  return {
+    // The base sources are included only so this mode can reference
+    // primitives and read the theme tokens; `isSource` marks its own tokens.
+    include: baseSources,
+    source: [path.resolve(__dirname, `semantic/${sourceDir}/**/*.json`)],
+    hooks: {
+      transforms,
+      filters,
+      actions: {
+        [action]: {
+          do: (dictionary) => {
+            append(
+              "tokens",
+              buildModeCSS({
+                ...mode,
+                tokens: dictionary.allTokens.filter((token) => token.isSource),
+              }),
+            );
+            if (!darkTheme) return;
+            // The default theme's dark colors, as full values and RGB lists.
+            const hex = {} as Record<DarkThemeColor, string>;
+            const rgbList = {} as Record<DarkThemeColor, string>;
+            for (const color of DARK_THEME_COLORS) {
+              const token = dictionary.allTokens.find(
+                ({ attributes }) =>
+                  attributes?.type === "theme" && attributes.item === color,
+              );
+              if (!token) throw new Error(`No theme token for "${color}".`);
+              const channels = Object.values(darkThemeRgb(token.value));
+              rgbList[color] = channels.join(", ");
+              hex[color] =
+                `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+            }
+            append(
+              "tokens",
+              buildDarkThemeCSS({
+                mode: darkTheme,
+                prefix: "theme",
+                defaults: hex,
+              }),
+            );
+            append(
+              "rgbColors",
+              buildDarkThemeCSS({
+                mode: darkTheme,
+                prefix: "theme-rgb",
+                defaults: rgbList,
+              }),
+            );
+          },
+          undo: () => {},
+        },
+        [rgbAction]: {
+          do: (dictionary) => {
+            append(
+              "rgbColors",
+              buildModeCSS({
+                ...mode,
+                // `color-scheme` and the like belong to tokens.css only.
+                declarations: [],
+                tokens: dictionary.allTokens.filter(
+                  (token) => token.isSource && filters.rgbColorFilter(token),
+                ),
+              }),
+            );
+          },
+          undo: () => {},
+        },
+      },
+    },
+    platforms: {
+      cssMode: {
+        basePxFontSize: 16,
+        transforms: [...CSS_TRANSFORMS, "custom/value/pxToRem"],
+        buildPath: getBuildPath("css"),
+        actions: [action],
+        files: [],
+      },
+      cssRgbMode: {
+        transforms: [
+          sdTransforms.attributeCti,
+          "custom/name/rgbList",
+          "custom/value/rgbList",
+        ],
+        buildPath: getBuildPath("css"),
+        actions: [rgbAction],
+        files: [],
+      },
+    },
+  };
+}
+
+const darkCondition: ModeCondition & { selector: string } = {
+  mediaQuery: COLOR_MODES.dark.mediaQuery,
+  selector: COLOR_MODES.dark.selector,
+  requireSelector: COLOR_SCHEME_OPT_IN_SELECTOR,
+  excludeSelector: COLOR_MODES.light.selector,
+};
+
+const highContrastCondition: ModeCondition = {
+  mediaQuery: COLOR_MODES.highContrast.mediaQuery,
+  selector: COLOR_MODES.highContrast.selector,
+  excludeSelector: COLOR_MODES.standardContrast.selector,
+};
+
+// Dark is opt-in: `[data-color-scheme="dark"]` forces it. With the attribute
+// present on `:root` and not `light`, it follows `prefers-color-scheme: dark`.
+// With no attribute (or `light`) the light palette always applies. Theme colors
+// switch to the consumer's `-dark` versions under the same conditions.
+const darkConfig = appendModeConfig(
+  "dark",
+  { ...darkCondition, declarations: ["color-scheme: dark"] },
+  { darkTheme: darkCondition },
+);
+
+// Dark + high contrast: applies only where both modes are active.
+const darkContrastMoreConfig = appendModeConfig("dark-contrast-more", {
+  ...darkCondition,
+  and: highContrastCondition,
+});
+
 // ─── Build ───────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -233,6 +387,11 @@ async function main() {
   for (const cvd of COLOR_VISION_DEFICIENCIES) {
     const sdCvd = new StyleDictionary(cvdConfig(cvd));
     await sdCvd.buildAllPlatforms();
+  }
+
+  for (const config of [darkConfig, darkContrastMoreConfig]) {
+    const sdDark = new StyleDictionary(config);
+    await sdDark.buildAllPlatforms();
   }
 }
 main().catch((error) => {

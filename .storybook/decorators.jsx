@@ -1,5 +1,9 @@
 import React, { useEffect } from "react";
-import { COLOR_MODES, CVD_ATTRIBUTE } from "../tokens/constants";
+import {
+  COLOR_MODES,
+  COLOR_SCHEME_ATTRIBUTE,
+  CVD_ATTRIBUTE,
+} from "../tokens/constants";
 
 const ndsStyleTag = (
   <style>
@@ -13,8 +17,15 @@ const ndsStyleTag = (
 );
 
 export const NdsStyles = (Story, context) => {
+  const colorMode = context.globals?.colorMode;
   const contrast = context.globals?.contrast;
   const colorVision = context.globals?.colorVision;
+
+  useEffect(() => {
+    // The global's values are the attribute's values. Storybook always sets
+    // the attribute; with "system" the CSS follows the OS.
+    document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, colorMode);
+  }, [colorMode]);
 
   useEffect(() => {
     const root = document.documentElement;

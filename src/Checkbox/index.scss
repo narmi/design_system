@@ -53,11 +53,12 @@
     width: rem(18px);
     line-height: rem(18px);
     font-size: rem(15px);
-    background-color: white;
+    background-color: var(--bgColor-white);
     font-weight: bold;
     border-radius: rem(3px);
     border: 1px solid var(--color-mediumGrey);
-    color: white;
+    // the unchecked mark is hidden by matching the box background
+    color: var(--bgColor-white);
     text-align: center;
     box-sizing: content-box;
     // - prevent this flex item from shrinking to checkmark width
@@ -120,6 +121,7 @@
     .narmi-icon-check {
       background-color: var(--theme-primary);
       border-color: var(--theme-primary);
+      color: var(--color-white);
 
       &:after {
         display: block;
@@ -175,7 +177,7 @@
   flex-direction: row-reverse; // check should render on the right side
   align-items: center;
   justify-content: space-between;
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   color: var(--color-primary);
   font-weight: var(--font-weight-bold) !important;
 

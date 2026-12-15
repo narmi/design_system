@@ -19,7 +19,7 @@
   min-height: rem(40px);
   display: grid;
   padding: 0 var(--space-xs);
-  background: var(--color-white);
+  background: var(--bgColor-white);
 
   input,
   textarea {
@@ -80,7 +80,7 @@
 // Dropdown list shared by Field.Select and Field.Combobox
 .nds-field-listbox {
   @extend %nds-dropdown-layer;
-  background: var(--color-white);
+  background: var(--bgColor-white);
 }
 
 // Scoped to the listbox so the padding beats `.list--reset li { padding: 0 }`

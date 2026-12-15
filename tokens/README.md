@@ -17,9 +17,13 @@ tokens/
 │   └── shadow.json
 ├── semantic/             # Role tokens, one folder per mode
 │   ├── light/            # Base mode (scheme=light, contrast=normal)
-│   │   └── color.json    # text/*, background/*, border/*, theme/*
+│   │   └── color.json    # text/*, background/*, border/*, theme/*, system/*
 │   ├── light-contrast-more/  # High contrast light mode overrides
 │   │   └── color.json    # Only tokens that differ from light/
+│   ├── dark/             # Dark mode overrides (scheme=dark, contrast=normal)
+│   │   └── color.json    # Ink (font + border), background and status tokens
+│   ├── dark-contrast-more/   # High contrast dark mode overrides
+│   │   └── color.json    # Applied when dark AND high contrast are both active
 │   ├── cvd-red-green/    # Protanopia/deuteranopia palette overrides
 │   │   └── color.json    # Re-based color.system.* status tokens
 │   ├── cvd-tritanopia/   # Tritanopia palette overrides
@@ -36,7 +40,49 @@ tokens/
 
 Modes are managed as additive CSS overrides appended to `tokens.css`:
 
-- **Light/Dark** (future): will use `color-scheme` and `light-dark()` CSS functions
+- **Light/Dark**: an opt-in, three-state user preference, driven by a
+  `data-color-scheme` attribute on the `<html>` element. The consumer is
+  responsible for managing the attribute:
+  - _No attribute_ → light ALWAYS. Dark never applies to a consumer that has not
+    opted in, even when the OS reports dark.
+  - `data-color-scheme="system"` → follow the OS. The emitted
+    `@media (prefers-color-scheme: dark)` rule is scoped to
+    `:root[data-color-scheme]:not([data-color-scheme="light"])`. Any value
+    other than `light` or `dark` therefore follows the OS; `system` is the
+    documented one.
+  - `data-color-scheme="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
+  - `data-color-scheme="light"` → the user asked for light ALWAYS, regardless of OS setting.
+
+  Dark blocks also set `color-scheme: dark` so native controls and scrollbars follow.
+  Dark overrides ink (`font.color.*`, `border.color.default`,
+  `border.color.light`), `color.background.*` and the `color.system.*` status
+  tokens.
+
+  Status colors swap roles in dark: `--color-*Dark` (text, borders, icons)
+  becomes a light color and `--color-*Light` (tint backgrounds) becomes a dark
+  one. Their values come from the `color.status.*` primitives, a small ramp per
+  hue: `700` on `50` in light, `400` on `900` in dark, `200` on `950` in dark
+  high contrast.
+
+  The RGB list distribution (`rgbColors.css`) holds its own dark versions: the
+  same selector blocks are appended there with the dark `--rgb-*` values.
+
+  Theme colors switch by reference. In dark, `--theme-primary` becomes
+  `var(--theme-primary-dark)` and `--theme-rgb-primary` becomes
+  `var(--theme-rgb-primary-dark)`; the same goes for `secondary`, `tertiary`
+  and `link`. Consumers set the `-dark` properties on `:root`, next to their
+  light theme. The dark blocks never hold a theme color value, so they can not
+  replace a consumer's theme with the default one. The `-dark` defaults on
+  `:root` are the default theme's colors lifted to a minimum OKLCH lightness
+  (`hooks/darkTheme.mjs`). For theme colors the attribute block is emitted as
+  `:root[data-color-scheme="dark"]` too, so it wins over a consumer's `:root`
+  rule that comes later.
+
+  Dark composes with contrast: `semantic/dark-contrast-more/` applies whenever dark
+  and high contrast are both active, however each one was switched on (attribute or
+  OS). It must override every token that `dark/` and `light-contrast-more/` override,
+  otherwise a light high contrast value would show through in dark mode.
+
 - **Contrast**: a three-state user preference model, driven by a `data-prefers-contrast`
   attribute on the `<html>` element:
   - _No attribute_ → follow the OS: `@media (prefers-contrast: more)` applies when the OS
@@ -62,8 +108,8 @@ to a stored user preference.
   modes (no `@media` block). The palettes live as style-dictionary sources in
   `semantic/cvd-red-green/` and `semantic/cvd-tritanopia/` — one folder per `value`,
   linked to its `COLOR_VISION_DEFICIENCIES` entry by the `cvd-<value>` convention.
-  They re-base the primitive `color.system.*` status tokens (`--color-*Dark` /
-  `--color-*Light`), so any consumer using those primitives picks up the CVD-safe
+  They re-base the `color.system.*` status tokens (`--color-*Dark` /
+  `--color-*Light`), so any consumer using those tokens picks up the CVD-safe
   value. The `constants.ts` entry carries only the selector/alias/label metadata,
   which has no home in a token JSON. Non-color cues (icon/label) must still
   accompany every status — color never carries the load alone.
@@ -96,6 +142,13 @@ for a full list of CSS custom properties.
 1. Add the token override to `tokens/semantic/light-contrast-more/color.json`
 2. Run `pnpm run build:tokens`
 3. Verify the override appears in the `@media (prefers-contrast: more)` block in `dist/tokens/css/tokens.css`
+
+### Adding a dark mode override
+
+1. Add the token override to `tokens/semantic/dark/color.json`
+2. Add the same token to `tokens/semantic/dark-contrast-more/color.json`
+3. Run `pnpm run build:tokens`
+4. Verify the override appears in the `@media (prefers-color-scheme: dark)` block in `dist/tokens/css/tokens.css`
 
 ### Adding a new mode
 

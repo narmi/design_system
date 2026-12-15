@@ -109,7 +109,7 @@
   }
 
   @include atMediaUp("s", $includeHeight: true) {
-    background-color: var(--color-white);
+    background-color: var(--bgColor-white);
     margin: 0 var(--space-xl);
     padding-top: var(--space-xl);
     padding-bottom: var(--space-xxs);
@@ -193,8 +193,8 @@
     height: var(--overflow-gradient-height);
     background-image: linear-gradient(
       to top,
-      var(--color-white),
-      RGBA(var(--rgb-white), 0.33)
+      var(--bgColor-white),
+      color-mix(in srgb, var(--bgColor-white) 33%, transparent)
     );
   }
 }

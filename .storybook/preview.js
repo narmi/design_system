@@ -46,14 +46,26 @@ export const parameters = {
 };
 
 export const globalTypes = {
+  colorMode: {
+    description: "Color mode (light/dark)",
+    toolbar: {
+      title: "Color Mode",
+      items: [
+        { value: "system", title: "Color mode: System" },
+        { value: "light", title: "Color mode: Light" },
+        { value: "dark", title: "Color mode: Dark" },
+      ],
+      dynamicTitle: true,
+    },
+  },
   contrast: {
     description: "Color contrast mode",
     toolbar: {
       title: "Contrast",
       items: [
-        { value: "system", title: "System" },
-        { value: "standard", title: "Standard" },
-        { value: "more", title: "High Contrast" },
+        { value: "system", title: "Contrast: System" },
+        { value: "standard", title: "Contrast: Standard" },
+        { value: "more", title: "Contrast: High" },
       ],
       dynamicTitle: true,
     },
@@ -63,16 +75,23 @@ export const globalTypes = {
     toolbar: {
       title: "Color Vision",
       items: [
-        { value: "none", title: "Typical Vision" },
-        { value: "red-green", title: "Protanopia / Deuteranopia" },
-        { value: "tritanopia", title: "Tritanopia" },
+        { value: "none", title: "Color vision: Typical" },
+        {
+          value: "red-green",
+          title: "Color vision: Protanopia / Deuteranopia",
+        },
+        { value: "tritanopia", title: "Color vision: Tritanopia" },
       ],
       dynamicTitle: true,
     },
   },
 };
 
-export const initialGlobals = { contrast: "system", colorVision: "none" };
+export const initialGlobals = {
+  colorMode: "system",
+  contrast: "system",
+  colorVision: "none",
+};
 
 export const decorators = [NdsStyles, ExamplesBackground];
 export const tags = ["autodocs"];

@@ -6,6 +6,16 @@
       "tertiary": { "value": "{color.narmi.cactus}" },
       "link": { "value": "{color.theme.secondary}" }
     },
+    "system": {
+      "successDark": { "value": "{color.status.green700}" },
+      "successLight": { "value": "{color.status.green50}" },
+      "warnDark": { "value": "{color.status.amber700}" },
+      "warnLight": { "value": "{color.status.amber50}" },
+      "infoDark": { "value": "{color.status.blue700}" },
+      "infoLight": { "value": "{color.status.blue50}" },
+      "errorDark": { "value": "{color.status.red700}" },
+      "errorLight": { "value": "{color.status.red50}" }
+    },
     "background": {
       "blueGrey": { "value": "#F4F6FA" },
       "cloudGrey": { "value": "#E9E9E9" },

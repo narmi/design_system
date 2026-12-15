@@ -38,12 +38,16 @@ this design system for composing transparent colors:
 
 The design system does not adjust `--theme-*` values for the dark color scheme.
 If your application opts in to dark, it is up to you to decide whether and how to
-respecify theme colors so they stay legible on dark backgrounds. These docs
-respecify the default theme by raising each color's lightness:
+respecify theme colors so they stay legible on dark backgrounds.
+
+The dark scheme blocks do carry `--theme-rgb-*` lists for the **default** theme,
+lifted to a minimum lightness for dark backgrounds. If you set your own theme,
+respecify both the full values and the RGB lists for dark:
 
 ```css
 [data-color-scheme="dark"] {
   --theme-primary: oklch(from <your primary color> max(l, 0.72) c h);
+  --theme-rgb-primary: <the same color as an r, g, b list>;
 }
 ```
 

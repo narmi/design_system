@@ -1,4 +1,5 @@
 import tinycolor from "tinycolor2";
+import { darkThemeRgb } from "./darkTheme.mjs";
 
 /**
  * Custom transforms for style-dictionary.
@@ -52,6 +53,23 @@ export const transforms = {
     filter: ({ attributes }) => attributes.category === "color",
     transform: ({ original }) => {
       const { r, g, b } = tinycolor(original.value).toRgb();
+      return `${r}, ${g}, ${b}`;
+    },
+  },
+  // The dark scheme's RGB lists: theme colors are adjusted for dark
+  // backgrounds, every other color converts as in `custom/value/rgbList`.
+  // Theme tokens are references, so this has to be transitive; by the time it
+  // runs on one, the value it points at is already an RGB list.
+  "custom/value/rgbListDark": {
+    type: "value",
+    transitive: true,
+    filter: ({ attributes }) => attributes.category === "color",
+    transform: ({ value, attributes }) => {
+      const color = /^\d+, \d+, \d+$/.test(value) ? `rgb(${value})` : value;
+      const { r, g, b } =
+        attributes.type === "theme"
+          ? darkThemeRgb(color)
+          : tinycolor(color).toRgb();
       return `${r}, ${g}, ${b}`;
     },
   },

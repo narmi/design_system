@@ -143,40 +143,22 @@ td.docs-tokenTable-preview {
 /*
  * Dark color scheme: respecify the default theme colors for the docs.
  *
- * NDS does not adapt --theme-* for dark; that is up to the consumer. These
- * docs use the default theme, so lift each color to a lightness floor of 0.72
- * to keep it legible on dark backgrounds. Near-black colors (lightness under
- * 0.2) become white instead. The selectors mirror the ones the token build
- * emits for dark, with `:root` added so they win over the token defaults.
+ * NDS does not adapt --theme-* for dark; that is up to the consumer. The token
+ * build does emit dark versions of the default theme's --theme-rgb-* lists, so
+ * the docs compose their dark theme colors from those. The selectors mirror
+ * the ones the token build emits for dark, with `:root` added so they win over
+ * the token defaults.
  */
 :root[data-color-scheme="dark"] {
-  --theme-primary: oklch(
-    from var(--color-pine) max(l, 0.72, sign(0.2 - l))
-      calc(c * (1 - max(0, sign(0.2 - l)))) h
-  );
-  --theme-secondary: oklch(
-    from var(--color-moss) max(l, 0.72, sign(0.2 - l))
-      calc(c * (1 - max(0, sign(0.2 - l)))) h
-  );
-  --theme-tertiary: oklch(
-    from var(--color-cactus) max(l, 0.72, sign(0.2 - l))
-      calc(c * (1 - max(0, sign(0.2 - l)))) h
-  );
+  --theme-primary: rgb(var(--theme-rgb-primary));
+  --theme-secondary: rgb(var(--theme-rgb-secondary));
+  --theme-tertiary: rgb(var(--theme-rgb-tertiary));
 }
 
 @media (prefers-color-scheme: dark) {
   :root[data-color-scheme="system"] {
-    --theme-primary: oklch(
-      from var(--color-pine) max(l, 0.72, sign(0.2 - l))
-        calc(c * (1 - max(0, sign(0.2 - l)))) h
-    );
-    --theme-secondary: oklch(
-      from var(--color-moss) max(l, 0.72, sign(0.2 - l))
-        calc(c * (1 - max(0, sign(0.2 - l)))) h
-    );
-    --theme-tertiary: oklch(
-      from var(--color-cactus) max(l, 0.72, sign(0.2 - l))
-        calc(c * (1 - max(0, sign(0.2 - l)))) h
-    );
+    --theme-primary: rgb(var(--theme-rgb-primary));
+    --theme-secondary: rgb(var(--theme-rgb-secondary));
+    --theme-tertiary: rgb(var(--theme-rgb-tertiary));
   }
 }

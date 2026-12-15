@@ -228,13 +228,28 @@ function cvdConfig(cvd: ColorVisionDeficiency): Config {
  * Builds a style-dictionary config that compiles one `semantic/<dir>` source
  * and appends its tokens to the CSS/SCSS distributions as the override blocks
  * `mode` describes, mirroring the high contrast setup.
+ *
+ * The RGB list distribution (`rgbColors.css`) holds its own version of each
+ * mode: the same blocks are appended there with the mode's `--rgb-*` values.
+ * With `adjustTheme`, those blocks also carry `--theme-rgb-*` values adjusted
+ * for dark backgrounds (see `hooks/darkTheme.mjs`).
  */
 function appendModeConfig(
   sourceDir: string,
   mode: Omit<BuildModeCSSOptions, "tokens">,
+  { adjustTheme = false }: { adjustTheme?: boolean } = {},
 ): Config {
   const action = `append-${sourceDir}`;
+  const rgbAction = `${action}-rgb`;
+  const append = (file: string, block: string) => {
+    const cssDir = getBuildPath("css");
+    fs.appendFileSync(`${cssDir}${file}.css`, block);
+    fs.appendFileSync(`${cssDir}${file}.scss`, block);
+  };
   return {
+    // The base sources are included only so theme tokens (and the references
+    // behind them) are available; `isSource` marks this mode's own tokens.
+    include: adjustTheme ? baseSources : [],
     source: [path.resolve(__dirname, `semantic/${sourceDir}/**/*.json`)],
     hooks: {
       transforms,
@@ -242,13 +257,31 @@ function appendModeConfig(
       actions: {
         [action]: {
           do: (dictionary) => {
-            const modeBlock = buildModeCSS({
-              ...mode,
-              tokens: dictionary.allTokens,
-            });
-            const cssDir = getBuildPath("css");
-            fs.appendFileSync(`${cssDir}tokens.css`, modeBlock);
-            fs.appendFileSync(`${cssDir}tokens.scss`, modeBlock);
+            append(
+              "tokens",
+              buildModeCSS({
+                ...mode,
+                tokens: dictionary.allTokens.filter((token) => token.isSource),
+              }),
+            );
+          },
+          undo: () => {},
+        },
+        [rgbAction]: {
+          do: (dictionary) => {
+            append(
+              "rgbColors",
+              buildModeCSS({
+                ...mode,
+                // `color-scheme` and the like belong to tokens.css only.
+                declarations: [],
+                tokens: dictionary.allTokens.filter(
+                  (token) =>
+                    filters.rgbColorFilter(token) &&
+                    (token.isSource || token.attributes?.type === "theme"),
+                ),
+              }),
+            );
           },
           undo: () => {},
         },
@@ -260,6 +293,16 @@ function appendModeConfig(
         transforms: [...CSS_TRANSFORMS, "custom/value/pxToRem"],
         buildPath: getBuildPath("css"),
         actions: [action],
+        files: [],
+      },
+      cssRgbMode: {
+        transforms: [
+          sdTransforms.attributeCti,
+          "custom/name/rgbList",
+          adjustTheme ? "custom/value/rgbListDark" : "custom/value/rgbList",
+        ],
+        buildPath: getBuildPath("css"),
+        actions: [rgbAction],
         files: [],
       },
     },
@@ -281,10 +324,11 @@ const highContrastCondition: ModeCondition = {
 // Dark is opt-in: `[data-color-scheme="dark"]` forces it, and
 // `[data-color-scheme="system"]` on `:root` follows `prefers-color-scheme: dark`.
 // With no attribute (or `light`) the light palette always applies.
-const darkConfig = appendModeConfig("dark", {
-  ...darkCondition,
-  declarations: ["color-scheme: dark"],
-});
+const darkConfig = appendModeConfig(
+  "dark",
+  { ...darkCondition, declarations: ["color-scheme: dark"] },
+  { adjustTheme: true },
+);
 
 // Dark + high contrast: applies only where both modes are active.
 const darkContrastMoreConfig = appendModeConfig("dark-contrast-more", {

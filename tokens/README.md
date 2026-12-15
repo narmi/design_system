@@ -55,6 +55,13 @@ Modes are managed as additive CSS overrides appended to `tokens.css`:
   Dark currently overrides ink (`font.color.*`, `border.color.default`,
   `border.color.light`) and `color.background.*` tokens only.
 
+  The RGB list distribution (`rgbColors.css`) holds its own dark versions: the
+  same selector blocks are appended there with the dark `--rgb-*` values. Those
+  blocks also carry `--theme-rgb-*` lists for the default theme, lifted to a
+  minimum OKLCH lightness for dark backgrounds (`hooks/darkTheme.mjs`), because
+  consumers compose theme transparencies from them. `--theme-*` itself is not
+  adjusted for dark; that is up to the consumer.
+
   Dark composes with contrast: `semantic/dark-contrast-more/` applies whenever dark
   and high contrast are both active, however each one was switched on (attribute or
   OS). It must override every token that `dark/` and `light-contrast-more/` override,

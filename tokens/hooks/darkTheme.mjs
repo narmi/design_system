@@ -6,12 +6,7 @@
 import tinycolor from "tinycolor2";
 
 /**
- * Dark scheme adjustment for theme colors.
- *
- * Theme colors are picked for light backgrounds, so on a dark background they
- * are lifted to a minimum OKLCH lightness, keeping chroma and hue. Colors that
- * are nearly black carry no usable hue, so they become white instead.
- *
+ * Dark scheme adjustment for DEFAULT theme colors.
  * In CSS terms: `oklch(from <color> max(l, 0.72) c h)`, or white when `l < 0.2`.
  */
 export const DARK_THEME_LIGHTNESS_FLOOR = 0.72;

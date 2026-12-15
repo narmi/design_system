@@ -6,10 +6,9 @@
     filter: opacity(80%);
   }
 
-  // Label ink. White in the light scheme, as it has always been. In the dark
-  // scheme the theme color can be anything, so the browser picks black or
-  // white against it with `contrast-color()`. `light-dark()` follows the
-  // `color-scheme` that the dark token blocks set.
+  // Our "light mode" primary button labels have always expected a dark bg
+  // with white text. The dark mode primary theme color could be _anything_ so let's use
+  // CSS color contrast to set an appropriately contrasting text color
   &,
   &:hover {
     color: var(--color-white);

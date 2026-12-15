@@ -47,9 +47,9 @@ Modes are managed as additive CSS overrides appended to `tokens.css`:
     opted in, even when the OS reports dark.
   - `data-color-scheme="system"` → follow the OS. The emitted
     `@media (prefers-color-scheme: dark)` rule is scoped to
-    `:root[data-color-scheme]:not([data-color-scheme="light"])`, the same
-    selector consumers use for their dark theme colors. Any value other than
-    `light` or `dark` therefore follows the OS; `system` is the documented one.
+    `:root[data-color-scheme]:not([data-color-scheme="light"])`. Any value
+    other than `light` or `dark` therefore follows the OS; `system` is the
+    documented one.
   - `data-color-scheme="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
   - `data-color-scheme="light"` → the user asked for light ALWAYS, regardless of OS setting.
 
@@ -58,11 +58,18 @@ Modes are managed as additive CSS overrides appended to `tokens.css`:
   `border.color.light`) and `color.background.*` tokens only.
 
   The RGB list distribution (`rgbColors.css`) holds its own dark versions: the
-  same selector blocks are appended there with the dark `--rgb-*` values. Those
-  blocks also carry `--theme-rgb-*` lists for the default theme, lifted to a
-  minimum OKLCH lightness for dark backgrounds (`hooks/darkTheme.mjs`), because
-  consumers compose theme transparencies from them. `--theme-*` itself is not
-  adjusted for dark; that is up to the consumer.
+  same selector blocks are appended there with the dark `--rgb-*` values.
+
+  Theme colors switch by reference. In dark, `--theme-primary` becomes
+  `var(--theme-primary-dark)` and `--theme-rgb-primary` becomes
+  `var(--theme-rgb-primary-dark)`; the same goes for `secondary`, `tertiary`
+  and `link`. Consumers set the `-dark` properties on `:root`, next to their
+  light theme. The dark blocks never hold a theme color value, so they can not
+  replace a consumer's theme with the default one. The `-dark` defaults on
+  `:root` are the default theme's colors lifted to a minimum OKLCH lightness
+  (`hooks/darkTheme.mjs`). For theme colors the attribute block is emitted as
+  `:root[data-color-scheme="dark"]` too, so it wins over a consumer's `:root`
+  rule that comes later.
 
   Dark composes with contrast: `semantic/dark-contrast-more/` applies whenever dark
   and high contrast are both active, however each one was switched on (attribute or

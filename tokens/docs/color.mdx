@@ -36,20 +36,44 @@ this design system for composing transparent colors:
 
 ### Theming in dark mode
 
-The design system does not adjust `--theme-*` values for the dark color scheme.
-If your application opts in to dark, it is up to you to decide whether and how to
-respecify theme colors so they stay legible on dark backgrounds.
+Each theme color has a second custom property for the dark color scheme, with
+the suffix `-dark`. When dark is active, the design system points the theme
+color at it: `--theme-primary` takes the value of `--theme-primary-dark`,
+`--theme-rgb-primary` the value of `--theme-rgb-primary-dark`, and so on.
 
-The dark scheme blocks do carry `--theme-rgb-*` lists for the **default** theme,
-lifted to a minimum lightness for dark backgrounds. If you set your own theme,
-respecify both the full values and the RGB lists for dark:
+| Light                   | Dark                         |
+| ----------------------- | ---------------------------- |
+| `--theme-primary`       | `--theme-primary-dark`       |
+| `--theme-secondary`     | `--theme-secondary-dark`     |
+| `--theme-tertiary`      | `--theme-tertiary-dark`      |
+| `--theme-rgb-primary`   | `--theme-rgb-primary-dark`   |
+| `--theme-rgb-secondary` | `--theme-rgb-secondary-dark` |
+| `--theme-rgb-tertiary`  | `--theme-rgb-tertiary-dark`  |
+
+If your application sets its own theme and opts in to dark, set all six dark
+properties in the same `:root` rule as the light ones. Choose colors that stay
+legible on dark backgrounds; the design system uses them as given.
 
 ```css
-[data-color-scheme="dark"] {
-  --theme-primary: oklch(from <your primary color> max(l, 0.72) c h);
-  --theme-rgb-primary: <the same color as an r, g, b list>;
+:root {
+  --theme-primary: #1a4338;
+  --theme-rgb-primary: 26, 67, 56;
+  --theme-primary-dark: #85afa2;
+  --theme-rgb-primary-dark: 133, 175, 162;
+  /* ...secondary and tertiary */
 }
 ```
+
+Do not write your own dark selectors for theme colors, and do not set them as
+inline styles on `<html>`, which would override the dark color scheme.
+
+A dark property you leave out keeps its default, which is the **default**
+theme's color and not a version of yours. The defaults are the default theme's
+colors raised to a minimum OKLCH lightness of 0.72 (or white, for a color that
+is nearly black).
+
+Links follow the secondary color: `--theme-link-dark` defaults to
+`--theme-secondary-dark`. Set it only if your dark link color is different.
 
 ## Color mode attributes
 

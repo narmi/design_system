@@ -45,9 +45,6 @@ export const parameters = {
   },
 };
 
-// Each toolbar button shows its selected item (`dynamicTitle`), so every item
-// title names its setting as well as its value. Otherwise the buttons read
-// "System", "System", ... with nothing to tell them apart.
 export const globalTypes = {
   colorMode: {
     description: "Color mode (light/dark)",

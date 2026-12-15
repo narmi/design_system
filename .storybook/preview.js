@@ -46,6 +46,18 @@ export const parameters = {
 };
 
 export const globalTypes = {
+  colorMode: {
+    description: "Color mode (light/dark)",
+    toolbar: {
+      title: "Color Mode",
+      items: [
+        { value: "system", title: "System" },
+        { value: "light", title: "Light" },
+        { value: "dark", title: "Dark" },
+      ],
+      dynamicTitle: true,
+    },
+  },
   contrast: {
     description: "Color contrast mode",
     toolbar: {
@@ -72,7 +84,11 @@ export const globalTypes = {
   },
 };
 
-export const initialGlobals = { contrast: "system", colorVision: "none" };
+export const initialGlobals = {
+  colorMode: "system",
+  contrast: "system",
+  colorVision: "none",
+};
 
 export const decorators = [NdsStyles, ExamplesBackground];
 export const tags = ["autodocs"];

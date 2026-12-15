@@ -20,6 +20,10 @@ tokens/
 │   │   └── color.json    # text/*, background/*, border/*, theme/*
 │   ├── light-contrast-more/  # High contrast light mode overrides
 │   │   └── color.json    # Only tokens that differ from light/
+│   ├── dark/             # Dark mode overrides (scheme=dark, contrast=normal)
+│   │   └── color.json    # Ink (font + border) and background tokens
+│   ├── dark-contrast-more/   # High contrast dark mode overrides
+│   │   └── color.json    # Applied when dark AND high contrast are both active
 │   ├── cvd-red-green/    # Protanopia/deuteranopia palette overrides
 │   │   └── color.json    # Re-based color.system.* status tokens
 │   ├── cvd-tritanopia/   # Tritanopia palette overrides
@@ -36,7 +40,25 @@ tokens/
 
 Modes are managed as additive CSS overrides appended to `tokens.css`:
 
-- **Light/Dark** (future): will use `color-scheme` and `light-dark()` CSS functions
+- **Light/Dark**: a three-state user preference, driven by a `data-color-mode`
+  attribute on the `<html>` element:
+  - `data-color-mode="system"` (or _no attribute_) → follow the OS:
+    `@media (prefers-color-scheme: dark)` applies when the OS reports dark.
+  - `data-color-mode="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
+  - `data-color-mode="light"` → the user asked for light ALWAYS, suppressing the
+    OS-driven media query. The emitted media-query rule is scoped to
+    `:root:not([data-color-mode="light"])` so a stored preference of light wins
+    over an OS that reports dark.
+
+  Dark blocks also set `color-scheme: dark` so native controls and scrollbars follow.
+  Dark currently overrides ink (`font.color.*`, `border.color.default`,
+  `border.color.light`) and `color.background.*` tokens only.
+
+  Dark composes with contrast: `semantic/dark-contrast-more/` applies whenever dark
+  and high contrast are both active, however each one was switched on (attribute or
+  OS). It must override every token that `dark/` and `light-contrast-more/` override,
+  otherwise a light high contrast value would show through in dark mode.
+
 - **Contrast**: a three-state user preference model, driven by a `data-prefers-contrast`
   attribute on the `<html>` element:
   - _No attribute_ → follow the OS: `@media (prefers-contrast: more)` applies when the OS
@@ -96,6 +118,13 @@ for a full list of CSS custom properties.
 1. Add the token override to `tokens/semantic/light-contrast-more/color.json`
 2. Run `pnpm run build:tokens`
 3. Verify the override appears in the `@media (prefers-contrast: more)` block in `dist/tokens/css/tokens.css`
+
+### Adding a dark mode override
+
+1. Add the token override to `tokens/semantic/dark/color.json`
+2. Add the same token to `tokens/semantic/dark-contrast-more/color.json`
+3. Run `pnpm run build:tokens`
+4. Verify the override appears in the `@media (prefers-color-scheme: dark)` block in `dist/tokens/css/tokens.css`
 
 ### Adding a new mode
 

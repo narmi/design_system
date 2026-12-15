@@ -5,6 +5,9 @@ export interface ColorMode {
   value: string;
 }
 
+/** Attribute on the `<html>` element that stores the user's color mode. */
+export const COLOR_MODE_ATTRIBUTE = "data-color-mode";
+
 export const COLOR_MODES = {
   highContrast: {
     mediaQuery: "(prefers-contrast: more)",
@@ -16,6 +19,27 @@ export const COLOR_MODES = {
     selector: '[data-prefers-contrast="less"]',
     attribute: "data-prefers-contrast",
     value: "less",
+  },
+  // Light/dark is a three-state preference on `COLOR_MODE_ATTRIBUTE`:
+  // `dark` and `light` mean the user asked for that mode ALWAYS, regardless of
+  // the OS; `system` (or no attribute) follows `prefers-color-scheme`. `light`
+  // is the sentinel that suppresses the OS-driven media query, the same way
+  // `standardContrast` does for contrast.
+  dark: {
+    mediaQuery: "(prefers-color-scheme: dark)",
+    selector: `[${COLOR_MODE_ATTRIBUTE}="dark"]`,
+    attribute: COLOR_MODE_ATTRIBUTE,
+    value: "dark",
+  },
+  light: {
+    selector: `[${COLOR_MODE_ATTRIBUTE}="light"]`,
+    attribute: COLOR_MODE_ATTRIBUTE,
+    value: "light",
+  },
+  system: {
+    selector: `[${COLOR_MODE_ATTRIBUTE}="system"]`,
+    attribute: COLOR_MODE_ATTRIBUTE,
+    value: "system",
   },
 } as const satisfies Record<string, ColorMode>;
 

@@ -1,0 +1,32 @@
+{
+  "font": {
+    "color": {
+      "heading": { "value": "#F2F2F2" },
+      "heading0": { "value": "{font.color.heading}" },
+      "heading1": { "value": "{font.color.heading}" },
+      "heading2": { "value": "{font.color.heading}" },
+      "heading3": { "value": "{font.color.heading}" },
+      "primary": { "value": "#DEDEDE" },
+      "secondary": { "value": "#A8A8A8" },
+      "hint": { "value": "#4D4D4D" }
+    }
+  },
+  "border": {
+    "color": {
+      "default": { "value": "#3D3D3D" },
+      "light": { "value": "#3D3D3D" }
+    }
+  },
+  "color": {
+    "background": {
+      "white": { "value": "#161616" },
+      "snowGrey": { "value": "#1A1A1A" },
+      "neutralGrey": { "value": "#1C1C1C" },
+      "blueGrey": { "value": "#1D2026" },
+      "smokeGrey": { "value": "#212121" },
+      "cloudGrey": { "value": "#2B2B2B" },
+      "scrimLight": { "value": "rgba(22, 22, 22, 0.85)" },
+      "scrimDark": { "value": "rgba(0, 0, 0, 0.7)" }
+    }
+  }
+}

@@ -1,5 +1,9 @@
 import React, { useEffect } from "react";
-import { COLOR_MODES, CVD_ATTRIBUTE } from "../tokens/constants";
+import {
+  COLOR_MODES,
+  COLOR_MODE_ATTRIBUTE,
+  CVD_ATTRIBUTE,
+} from "../tokens/constants";
 
 const ndsStyleTag = (
   <style>
@@ -13,8 +17,20 @@ const ndsStyleTag = (
 );
 
 export const NdsStyles = (Story, context) => {
+  const colorMode = context.globals?.colorMode;
   const contrast = context.globals?.contrast;
   const colorVision = context.globals?.colorVision;
+
+  useEffect(() => {
+    const root = document.documentElement;
+    // "dark" / "light" force that mode; "system" follows the OS media query.
+    const value = [COLOR_MODES.dark.value, COLOR_MODES.light.value].includes(
+      colorMode,
+    )
+      ? colorMode
+      : COLOR_MODES.system.value;
+    root.setAttribute(COLOR_MODE_ATTRIBUTE, value);
+  }, [colorMode]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -49,7 +65,7 @@ export const NdsStyles = (Story, context) => {
     );
   }
   return (
-    <div style={{ margin: "3em" }}>
+    <div style={{ margin: "3em", background: "var(--bgColor-white)" }}>
       {ndsStyleTag}
       <Story />
     </div>

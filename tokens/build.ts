@@ -20,7 +20,8 @@ import {
   cvdSelectors,
   cvdSourceDir,
 } from "./constants.js";
-import { buildModeCSS } from "./modes.js";
+import { buildModeCSS, buildCombinedModeCSS } from "./modes.js";
+import type { ModeCondition } from "./modes.js";
 import type { ColorVisionDeficiency } from "./constants.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -221,6 +222,79 @@ function cvdConfig(cvd: ColorVisionDeficiency): Config {
   };
 }
 
+// ─── Dark mode configs ───────────────────────────────────────────────────────
+
+/**
+ * Builds a style-dictionary config that compiles one `semantic/<dir>` source
+ * and appends the CSS returned by `render` to the CSS/SCSS distributions,
+ * mirroring the high contrast setup.
+ */
+function appendModeConfig(
+  sourceDir: string,
+  render: (tokens: Parameters<typeof buildModeCSS>[0]["tokens"]) => string,
+): Config {
+  const action = `append-${sourceDir}`;
+  return {
+    source: [path.resolve(__dirname, `semantic/${sourceDir}/**/*.json`)],
+    hooks: {
+      transforms,
+      filters,
+      actions: {
+        [action]: {
+          do: (dictionary) => {
+            const modeBlock = render(dictionary.allTokens);
+            const cssDir = getBuildPath("css");
+            fs.appendFileSync(`${cssDir}tokens.css`, modeBlock);
+            fs.appendFileSync(`${cssDir}tokens.scss`, modeBlock);
+          },
+          undo: () => {},
+        },
+      },
+    },
+    platforms: {
+      cssMode: {
+        basePxFontSize: 16,
+        transforms: [...CSS_TRANSFORMS, "custom/value/pxToRem"],
+        buildPath: getBuildPath("css"),
+        actions: [action],
+        files: [],
+      },
+    },
+  };
+}
+
+const darkCondition: ModeCondition = {
+  mediaQuery: COLOR_MODES.dark.mediaQuery,
+  selector: COLOR_MODES.dark.selector,
+  excludeSelector: COLOR_MODES.light.selector,
+};
+
+const highContrastCondition: ModeCondition = {
+  mediaQuery: COLOR_MODES.highContrast.mediaQuery,
+  selector: COLOR_MODES.highContrast.selector,
+  excludeSelector: COLOR_MODES.standardContrast.selector,
+};
+
+// Dark: `[data-color-mode="dark"]` forces it; otherwise it follows
+// `prefers-color-scheme: dark` unless `[data-color-mode="light"]` opts out.
+const darkConfig = appendModeConfig("dark", (tokens) =>
+  buildModeCSS({
+    ...darkCondition,
+    declarations: ["color-scheme: dark"],
+    tokens,
+  }),
+);
+
+// Dark + high contrast. Must be appended after both single-mode blocks.
+const darkContrastMoreConfig = appendModeConfig(
+  "dark-contrast-more",
+  (tokens) =>
+    buildCombinedModeCSS({
+      modes: [darkCondition, highContrastCondition],
+      tokens,
+    }),
+);
+
 // ─── Build ───────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -233,6 +307,11 @@ async function main() {
   for (const cvd of COLOR_VISION_DEFICIENCIES) {
     const sdCvd = new StyleDictionary(cvdConfig(cvd));
     await sdCvd.buildAllPlatforms();
+  }
+
+  for (const config of [darkConfig, darkContrastMoreConfig]) {
+    const sdDark = new StyleDictionary(config);
+    await sdDark.buildAllPlatforms();
   }
 }
 main().catch((error) => {

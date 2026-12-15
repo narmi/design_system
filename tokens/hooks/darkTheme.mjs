@@ -1,9 +1,9 @@
 /**
-* NDS provides a default value for `--theme` tokens, so for the sake of documentation,
-* we also build a lightened version of theme colors here.
-* In practice, the consumer will be setting this in CSS var overrides using whatever method they see fit.
-*/
-import tinycolor from "tinycolor2";
+ * NDS provides a default value for `--theme` tokens, so for the sake of documentation,
+ * we also build a lightened version of theme colors here.
+ * In practice, the consumer will be setting this in CSS var overrides using whatever method they see fit.
+ */
+import Color from "colorjs.io";
 
 /**
  * Dark scheme adjustment for DEFAULT theme colors.
@@ -51,12 +51,20 @@ const oklabToRgb = ({ L, a, b }) => {
   };
 };
 
+/** Parses any CSS color (hex, `rgb()`, named) into 0-255 `{ r, g, b }`. */
+export const toRgb = (color) => {
+  const [r, g, b] = new Color(color)
+    .to("srgb")
+    .coords.map((channel) => Math.round(channel * 255));
+  return { r, g, b };
+};
+
 /**
  * Returns the dark scheme version of a theme color as `{ r, g, b }`.
- * Accepts anything tinycolor parses (hex, `rgb()`, named colors).
+ * Accepts any CSS color (hex, `rgb()`, named colors).
  */
 export const darkThemeRgb = (color) => {
-  const { L, a, b } = rgbToOklab(tinycolor(color).toRgb());
+  const { L, a, b } = rgbToOklab(toRgb(color));
   if (L < DARK_THEME_NEAR_BLACK_CUTOFF) return { r: 255, g: 255, b: 255 };
   // Scaling a and b together would change chroma; leaving them alone keeps
   // chroma and hue while only lightness is raised.

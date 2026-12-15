@@ -269,7 +269,7 @@ function appendModeConfig(
 const darkCondition: ModeCondition = {
   mediaQuery: COLOR_MODES.dark.mediaQuery,
   selector: COLOR_MODES.dark.selector,
-  excludeSelector: COLOR_MODES.light.selector,
+  requireSelector: COLOR_MODES.system.selector,
 };
 
 const highContrastCondition: ModeCondition = {
@@ -278,8 +278,9 @@ const highContrastCondition: ModeCondition = {
   excludeSelector: COLOR_MODES.standardContrast.selector,
 };
 
-// Dark: `[data-color-scheme="dark"]` forces it; otherwise it follows
-// `prefers-color-scheme: dark` unless `[data-color-scheme="light"]` opts out.
+// Dark is opt-in: `[data-color-scheme="dark"]` forces it, and
+// `[data-color-scheme="system"]` on `:root` follows `prefers-color-scheme: dark`.
+// With no attribute (or `light`) the light palette always applies.
 const darkConfig = appendModeConfig("dark", {
   ...darkCondition,
   declarations: ["color-scheme: dark"],

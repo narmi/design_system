@@ -34,6 +34,37 @@ this design system for composing transparent colors:
 </style>
 ```
 
+## Color mode attributes
+
+Color tokens adapt to user preferences through data attributes on the `<html>`
+element. Your application is responsible for setting them, for example from a
+stored user setting. With none of them set, the light palette applies and only
+contrast follows the OS.
+
+| Attribute                      | Value                                               | Effect                                                   |
+| ------------------------------ | --------------------------------------------------- | -------------------------------------------------------- |
+| `data-color-scheme`            | _not set_                                           | Light palette, even when the OS reports dark             |
+|                                | `system`                                            | Follow the OS (`prefers-color-scheme`)                   |
+|                                | `light`                                             | Light palette, even when the OS reports dark             |
+|                                | `dark`                                              | Dark palette                                             |
+| `data-prefers-contrast`        | _not set_                                           | Follow the OS (`prefers-contrast`)                       |
+|                                | `more`                                              | High contrast palette                                    |
+|                                | `less`                                              | Standard palette, even when the OS reports more contrast |
+| `data-color-vision-deficiency` | _not set_                                           | Default status colors                                    |
+|                                | `red-green` (aliases: `protanopia`, `deuteranopia`) | Status colors re-based for red–green deficiencies        |
+|                                | `tritanopia`                                        | Status colors re-based for blue–yellow deficiency        |
+
+```html
+<html data-color-scheme="system" data-prefers-contrast="more"></html>
+```
+
+The attributes combine: when dark and high contrast are both active, a dedicated
+dark high contrast palette applies. Dark is opt-in and currently covers font,
+border and background color tokens only.
+
+See [Color Modes](?path=/docs/examples-color-modes--docs) and
+[Color Vision](?path=/docs/examples-color-vision--docs) for live examples.
+
 ## Background Colors
 
 Colors reserved for element backgrounds.

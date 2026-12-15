@@ -20,11 +20,11 @@ export const COLOR_MODES = {
     attribute: "data-prefers-contrast",
     value: "less",
   },
-  // Light/dark is a three-state preference on `COLOR_SCHEME_ATTRIBUTE`:
-  // `dark` and `light` mean the user asked for that mode ALWAYS, regardless of
-  // the OS; `system` (or no attribute) follows `prefers-color-scheme`. `light`
-  // is the sentinel that suppresses the OS-driven media query, the same way
-  // `standardContrast` does for contrast.
+  // Light/dark is an opt-in, three-state preference on `COLOR_SCHEME_ATTRIBUTE`,
+  // which the consumer manages: `dark` and `light` mean the user asked for that
+  // mode ALWAYS, regardless of the OS; `system` follows `prefers-color-scheme`.
+  // With no attribute the light palette always applies, so nothing changes for
+  // consumers that have not opted in.
   dark: {
     mediaQuery: "(prefers-color-scheme: dark)",
     selector: `[${COLOR_SCHEME_ATTRIBUTE}="dark"]`,

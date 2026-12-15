@@ -9,10 +9,11 @@ export default {
 Color modes allow the design system to adapt to user preferences like dark mode and
 high contrast.
 
-Light/dark is a three-state user preference stored on the \`<html>\` element as a
-\`data-color-scheme\` attribute:
+Light/dark is an opt-in, three-state user preference stored on the \`<html>\` element
+as a \`data-color-scheme\` attribute, which your application manages:
 
-- \`data-color-scheme="system"\` (or _no attribute_) → **System**: follow the OS via the
+- _no attribute_ → always use the light palette; dark never applies until you opt in
+- \`data-color-scheme="system"\` → **System**: follow the OS via the
   \`prefers-color-scheme: dark\` media query
 - \`data-color-scheme="light"\` → **Light**: always use the light palette, even when the
   OS reports dark
@@ -34,6 +35,9 @@ Contrast is a three-state user preference stored on the \`<html>\` element as a
 Status colors additionally support **color-vision-deficiency** palettes via a
 \`data-color-vision-deficiency\` attribute (\`red-green\` (aliases: \`protanopia\`, \`deuteranopia\`),
 \`tritanopia\`). See the **Examples/Color Vision** story for details.
+
+All three attributes are listed in
+[Design Tokens/Color](?path=/docs/design-tokens-color--docs).
 
 ### Authoring high-contrast overrides in components
 

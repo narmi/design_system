@@ -22,8 +22,8 @@ export const NdsStyles = (Story, context) => {
   const colorVision = context.globals?.colorVision;
 
   useEffect(() => {
-    // The global's values are the attribute's values; the CSS treats "system"
-    // like no attribute and follows the OS media query.
+    // The global's values are the attribute's values. Storybook always sets
+    // the attribute; "system" is what opts in to following the OS.
     document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, colorMode);
   }, [colorMode]);
 

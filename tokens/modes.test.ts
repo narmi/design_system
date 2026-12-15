@@ -8,7 +8,7 @@ const tokens = [{ name: "bgColor-white", value: "#161616" }];
 const dark = {
   mediaQuery: COLOR_MODES.dark.mediaQuery,
   selector: COLOR_MODES.dark.selector,
-  excludeSelector: COLOR_MODES.light.selector,
+  requireSelector: COLOR_MODES.system.selector,
 };
 
 const highContrast = {
@@ -30,10 +30,10 @@ const tokenPaths = (mode: string): string[] => {
 };
 
 describe("buildModeCSS", () => {
-  it("emits a media query block that the light sentinel opts out of", () => {
+  it("emits a media query block that only the system value opts into", () => {
     const css = buildModeCSS({ ...dark, tokens });
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
-    expect(css).toContain(':root:not([data-color-scheme="light"]) {');
+    expect(css).toContain(':root[data-color-scheme="system"] {');
   });
 
   it("emits an attribute block that forces the mode", () => {
@@ -71,16 +71,16 @@ describe("buildModeCSS with a second mode", () => {
   it("covers OS dark with the contrast attribute", () => {
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
     expect(css).toContain(
-      ':root:not([data-color-scheme="light"])[data-prefers-contrast="more"]',
+      ':root[data-color-scheme="system"][data-prefers-contrast="more"]',
     );
   });
 
-  it("covers OS dark with OS contrast, honoring both opt-outs", () => {
+  it("covers OS dark with OS contrast, honoring the opt-in and opt-out", () => {
     expect(css).toContain(
       "@media (prefers-color-scheme: dark) and (prefers-contrast: more) {",
     );
     expect(css).toContain(
-      ':root:not([data-color-scheme="light"]):not([data-prefers-contrast="less"]) {',
+      ':root[data-color-scheme="system"]:not([data-prefers-contrast="less"]) {',
     );
   });
 

@@ -28,6 +28,12 @@ export interface ModeCondition {
    * "standard" contrast palette even when the OS reports `prefers-contrast: more`.
    */
   excludeSelector?: string;
+  /**
+   * Optional attribute selector that must be present on `:root` for the
+   * media-query override to apply. This makes following the OS opt-in: dark
+   * only follows `prefers-color-scheme` under `[data-color-scheme="system"]`.
+   */
+  requireSelector?: string;
 }
 
 export interface BuildModeCSSOptions extends ModeCondition {
@@ -46,8 +52,15 @@ export interface BuildModeCSSOptions extends ModeCondition {
 
 const selectorsOf = (mode: ModeCondition): string[] => [mode.selector].flat();
 
-const rootUnless = (...excluded: (string | undefined)[]): string =>
-  `:root${excluded.map((selector) => (selector ? `:not(${selector})` : "")).join("")}`;
+/** The `:root` selector under which the given modes' media queries apply. */
+const mediaRoot = (...modes: ModeCondition[]): string =>
+  [
+    ":root",
+    ...modes.map((mode) => mode.requireSelector ?? ""),
+    ...modes.map((mode) =>
+      mode.excludeSelector ? `:not(${mode.excludeSelector})` : "",
+    ),
+  ].join("");
 
 /**
  * Generates CSS override blocks for a given mode.
@@ -58,7 +71,8 @@ const rootUnless = (...excluded: (string | undefined)[]): string =>
  *
  * When `excludeSelector` is provided, the media-query block is scoped to
  * `:root:not(<excludeSelector>)` so an explicit user preference can opt out
- * of the OS-driven override.
+ * of the OS-driven override. When `requireSelector` is provided, it is scoped
+ * to `:root<requireSelector>` so following the OS is itself opt-in.
  *
  * When `and` is provided, the blocks cover the intersection of the two modes.
  * Each mode can be switched on by its attribute or by the OS, so one block is
@@ -92,9 +106,7 @@ export function buildModeCSS({
 
   if (!and) {
     return [
-      ...(mode.mediaQuery
-        ? block([rootUnless(mode.excludeSelector)], mode.mediaQuery)
-        : []),
+      ...(mode.mediaQuery ? block([mediaRoot(mode)], mode.mediaQuery) : []),
       ...block(selectorsOf(mode)),
       "",
     ].join("\n");
@@ -104,7 +116,7 @@ export function buildModeCSS({
   // attribute may sit on `:root` itself or on a descendant.
   const attributeWithMedia = (attribute: ModeCondition, os: ModeCondition) => {
     if (!os.mediaQuery) return [];
-    const root = rootUnless(os.excludeSelector);
+    const root = mediaRoot(os);
     return block(
       selectorsOf(attribute).flatMap((selector) => [
         `${root}${selector}`,
@@ -124,7 +136,7 @@ export function buildModeCSS({
     ...attributeWithMedia(and, mode),
     ...(mode.mediaQuery && and.mediaQuery
       ? block(
-          [rootUnless(mode.excludeSelector, and.excludeSelector)],
+          [mediaRoot(mode, and)],
           `${mode.mediaQuery} and ${and.mediaQuery}`,
         )
       : []),

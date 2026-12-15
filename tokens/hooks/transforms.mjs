@@ -49,7 +49,8 @@ export const transforms = {
   },
   "custom/value/rgbList": {
     type: "value",
-    filter: ({ attributes }) => attributes.category === "color",
+    filter: ({ attributes }) =>
+      attributes.category === "color" && attributes.type !== "alpha",
     transform: ({ original }) => {
       const [r, g, b] = new Color(original.value)
         .to("srgb")

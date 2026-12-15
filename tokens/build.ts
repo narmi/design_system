@@ -16,6 +16,7 @@ import { filters } from "./hooks/filters.mjs";
 import { formats } from "./hooks/formats.mjs";
 import {
   COLOR_MODES,
+  COLOR_SCHEME_OPT_IN_SELECTOR,
   COLOR_VISION_DEFICIENCIES,
   cvdSelectors,
   cvdSourceDir,
@@ -312,7 +313,8 @@ function appendModeConfig(
 const darkCondition: ModeCondition = {
   mediaQuery: COLOR_MODES.dark.mediaQuery,
   selector: COLOR_MODES.dark.selector,
-  requireSelector: COLOR_MODES.system.selector,
+  requireSelector: COLOR_SCHEME_OPT_IN_SELECTOR,
+  excludeSelector: COLOR_MODES.light.selector,
 };
 
 const highContrastCondition: ModeCondition = {
@@ -321,9 +323,10 @@ const highContrastCondition: ModeCondition = {
   excludeSelector: COLOR_MODES.standardContrast.selector,
 };
 
-// Dark is opt-in: `[data-color-scheme="dark"]` forces it, and
-// `[data-color-scheme="system"]` on `:root` follows `prefers-color-scheme: dark`.
-// With no attribute (or `light`) the light palette always applies.
+// Dark is opt-in: `[data-color-scheme="dark"]` forces it. With the attribute
+// present on `:root` and not `light`, it follows `prefers-color-scheme: dark`,
+// which matches how consumers scope their dark theme colors. With no attribute
+// (or `light`) the light palette always applies.
 const darkConfig = appendModeConfig(
   "dark",
   { ...darkCondition, declarations: ["color-scheme: dark"] },

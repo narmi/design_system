@@ -8,6 +8,9 @@ export interface ColorMode {
 /** Attribute on the `<html>` element that stores the user's color scheme. */
 export const COLOR_SCHEME_ATTRIBUTE = "data-color-scheme";
 
+/** Matches whenever the color scheme attribute is present, whatever its value. */
+export const COLOR_SCHEME_OPT_IN_SELECTOR = `[${COLOR_SCHEME_ATTRIBUTE}]`;
+
 export const COLOR_MODES = {
   highContrast: {
     mediaQuery: "(prefers-contrast: more)",
@@ -22,9 +25,9 @@ export const COLOR_MODES = {
   },
   // Light/dark is an opt-in, three-state preference on `COLOR_SCHEME_ATTRIBUTE`,
   // which the consumer manages: `dark` and `light` mean the user asked for that
-  // mode ALWAYS, regardless of the OS; `system` follows `prefers-color-scheme`.
-  // With no attribute the light palette always applies, so nothing changes for
-  // consumers that have not opted in.
+  // mode ALWAYS, regardless of the OS; `system` follows `prefers-color-scheme`,
+  // as does any other value. With no attribute the light palette always applies,
+  // so nothing changes for consumers that have not opted in.
   dark: {
     mediaQuery: "(prefers-color-scheme: dark)",
     selector: `[${COLOR_SCHEME_ATTRIBUTE}="dark"]`,

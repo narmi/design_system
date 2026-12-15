@@ -47,7 +47,9 @@ Modes are managed as additive CSS overrides appended to `tokens.css`:
     opted in, even when the OS reports dark.
   - `data-color-scheme="system"` → follow the OS. The emitted
     `@media (prefers-color-scheme: dark)` rule is scoped to
-    `:root[data-color-scheme="system"]`, so it applies only under this value.
+    `:root[data-color-scheme]:not([data-color-scheme="light"])`, the same
+    selector consumers use for their dark theme colors. Any value other than
+    `light` or `dark` therefore follows the OS; `system` is the documented one.
   - `data-color-scheme="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
   - `data-color-scheme="light"` → the user asked for light ALWAYS, regardless of OS setting.
 

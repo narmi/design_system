@@ -156,7 +156,9 @@ td.docs-tokenTable-preview {
 }
 
 @media (prefers-color-scheme: dark) {
-  :root[data-color-scheme="system"] {
+  :root[data-color-scheme]:not(
+      [data-color-scheme="light"]
+    ) {
     --theme-primary: rgb(var(--theme-rgb-primary));
     --theme-secondary: rgb(var(--theme-rgb-secondary));
     --theme-tertiary: rgb(var(--theme-rgb-tertiary));

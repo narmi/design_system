@@ -14,7 +14,8 @@ as a \`data-color-scheme\` attribute, which your application manages:
 
 - _no attribute_ → always use the light palette; dark never applies until you opt in
 - \`data-color-scheme="system"\` → **System**: follow the OS via the
-  \`prefers-color-scheme: dark\` media query
+  \`prefers-color-scheme: dark\` media query (any value other than \`light\` or
+  \`dark\` behaves the same)
 - \`data-color-scheme="light"\` → **Light**: always use the light palette, even when the
   OS reports dark
 - \`data-color-scheme="dark"\` → **Dark**: always use the dark palette

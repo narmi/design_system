@@ -1,14 +1,15 @@
 import fs from "fs";
 import path from "path";
 import { buildModeCSS } from "./modes";
-import { COLOR_MODES } from "./constants";
+import { COLOR_MODES, COLOR_SCHEME_OPT_IN_SELECTOR } from "./constants";
 
 const tokens = [{ name: "bgColor-white", value: "#161616" }];
 
 const dark = {
   mediaQuery: COLOR_MODES.dark.mediaQuery,
   selector: COLOR_MODES.dark.selector,
-  requireSelector: COLOR_MODES.system.selector,
+  requireSelector: COLOR_SCHEME_OPT_IN_SELECTOR,
+  excludeSelector: COLOR_MODES.light.selector,
 };
 
 const highContrast = {
@@ -30,10 +31,12 @@ const tokenPaths = (mode: string): string[] => {
 };
 
 describe("buildModeCSS", () => {
-  it("emits a media query block that only the system value opts into", () => {
+  it("emits a media query block that needs the attribute and excludes light", () => {
     const css = buildModeCSS({ ...dark, tokens });
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
-    expect(css).toContain(':root[data-color-scheme="system"] {');
+    expect(css).toContain(
+      ':root[data-color-scheme]:not([data-color-scheme="light"]) {',
+    );
   });
 
   it("emits an attribute block that forces the mode", () => {
@@ -71,16 +74,16 @@ describe("buildModeCSS with a second mode", () => {
   it("covers OS dark with the contrast attribute", () => {
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
     expect(css).toContain(
-      ':root[data-color-scheme="system"][data-prefers-contrast="more"]',
+      ':root[data-color-scheme]:not([data-color-scheme="light"])[data-prefers-contrast="more"]',
     );
   });
 
-  it("covers OS dark with OS contrast, honoring the opt-in and opt-out", () => {
+  it("covers OS dark with OS contrast, honoring the opt-in and both opt-outs", () => {
     expect(css).toContain(
       "@media (prefers-color-scheme: dark) and (prefers-contrast: more) {",
     );
     expect(css).toContain(
-      ':root[data-color-scheme="system"]:not([data-prefers-contrast="less"]) {',
+      ':root[data-color-scheme]:not([data-color-scheme="light"]):not([data-prefers-contrast="less"]) {',
     );
   });
 

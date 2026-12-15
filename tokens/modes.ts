@@ -31,7 +31,7 @@ export interface ModeCondition {
   /**
    * Optional attribute selector that must be present on `:root` for the
    * media-query override to apply. This makes following the OS opt-in: dark
-   * only follows `prefers-color-scheme` under `[data-color-scheme="system"]`.
+   * only follows `prefers-color-scheme` when `[data-color-scheme]` is present.
    */
   requireSelector?: string;
 }

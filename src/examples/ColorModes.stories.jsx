@@ -68,11 +68,11 @@ the \`colorSchemeDark\` Sass mixin fences styles to the dark color scheme. It
 expands into the same two selectors the token pipeline emits for dark.
 
 \`\`\`scss
-.nds-button--primary {
-  color: var(--color-white);
+.nds-avatar {
+  filter: none;
 
   @include colorSchemeDark {
-    color: var(--bgColor-white);
+    filter: brightness(0.9);
   }
 }
 \`\`\`

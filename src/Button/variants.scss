@@ -1,19 +1,33 @@
 %btn-kind-primary {
-  color: var(--color-white);
   background-color: var(--theme-primary);
 
   &:hover {
-    color: var(--color-white);
     text-decoration: none;
     filter: opacity(80%);
   }
 
-  // Theme colors are light in the dark scheme, so the label takes the dark
-  // surface color instead of white.
-  @include colorSchemeDark {
-    &,
-    &:hover {
-      color: var(--bgColor-white);
+  // Label ink. White in the light scheme, as it has always been. In the dark
+  // scheme the theme color can be anything, so the browser picks black or
+  // white against it with `contrast-color()`. `light-dark()` follows the
+  // `color-scheme` that the dark token blocks set.
+  //
+  // Each step is behind `@supports` because a declaration containing `var()`
+  // is never dropped at parse time: an unsupported function would leave the
+  // label with no color at all instead of falling back to the line above.
+  &,
+  &:hover {
+    color: var(--color-white);
+
+    // no `contrast-color()` yet (Safari 18): assume a light theme color in dark
+    @supports (color: light-dark(red, red)) {
+      color: light-dark(var(--color-white), var(--bgColor-white));
+    }
+
+    @supports (color: contrast-color(red)) {
+      color: light-dark(
+        var(--color-white),
+        contrast-color(var(--theme-primary))
+      );
     }
   }
 }

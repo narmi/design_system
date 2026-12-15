@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { buildModeCSS } from "./modes";
+import { buildDarkThemeCSS, buildModeCSS } from "./modes";
 import { COLOR_MODES, COLOR_SCHEME_OPT_IN_SELECTOR } from "./constants";
 
 const tokens = [{ name: "bgColor-white", value: "#161616" }];
@@ -89,6 +89,83 @@ describe("buildModeCSS with a second mode", () => {
 
   it("emits the overrides once per block", () => {
     expect(css.match(/--bgColor-white: #161616;/g)).toHaveLength(4);
+  });
+});
+
+describe("buildDarkThemeCSS", () => {
+  const css = buildDarkThemeCSS({
+    mode: dark,
+    prefix: "theme-rgb",
+    defaults: {
+      primary: "133, 175, 162",
+      secondary: "102, 182, 161",
+      tertiary: "127, 188, 91",
+    },
+  });
+  const [defaultsBlock, ...modeBlocks] = css
+    .split("}")
+    .filter((block) => block.includes("--theme-rgb-"));
+
+  it("sets a default for every dark theme color on :root", () => {
+    expect(defaultsBlock).toContain("\n:root {");
+    expect(defaultsBlock).toContain("--theme-rgb-primary-dark: 133, 175, 162;");
+    expect(defaultsBlock).toContain(
+      "--theme-rgb-secondary-dark: 102, 182, 161;",
+    );
+    expect(defaultsBlock).toContain("--theme-rgb-tertiary-dark: 127, 188, 91;");
+    expect(defaultsBlock).toContain(
+      "--theme-rgb-link-dark: var(--theme-rgb-secondary-dark);",
+    );
+  });
+
+  it("points every theme color at its dark version in both dark blocks", () => {
+    expect(modeBlocks).toHaveLength(2);
+    modeBlocks.forEach((block) => {
+      ["primary", "secondary", "tertiary", "link"].forEach((name) => {
+        expect(block).toContain(
+          `--theme-rgb-${name}: var(--theme-rgb-${name}-dark);`,
+        );
+      });
+    });
+  });
+
+  // A color value here would replace a consumer's theme with the default one.
+  it("declares no theme color value in a dark block", () => {
+    const declarations = modeBlocks.join("").match(/--[\w-]+: [^;]+;/g) ?? [];
+    expect(declarations).not.toHaveLength(0);
+    declarations.forEach((declaration) => {
+      expect(declaration).toMatch(/^--theme-rgb-\w+: var\(--[\w-]+-dark\);$/);
+    });
+  });
+
+  it("follows the OS under the same selector as the dark tokens", () => {
+    expect(css).toContain("@media (prefers-color-scheme: dark) {");
+    expect(css).toContain(
+      ':root[data-color-scheme]:not([data-color-scheme="light"]) {',
+    );
+  });
+
+  // A consumer sets its theme on `:root` after this stylesheet, so the bare
+  // attribute selector alone would lose to it.
+  it("forces dark with a selector that wins over a later :root rule", () => {
+    expect(css).toContain(
+      '\n:root[data-color-scheme="dark"],\n[data-color-scheme="dark"] {',
+    );
+  });
+
+  it("uses the prefix for full color values", () => {
+    const full = buildDarkThemeCSS({
+      mode: dark,
+      prefix: "theme",
+      defaults: {
+        primary: "#85AFA2",
+        secondary: "#66B6A1",
+        tertiary: "#7FBC5B",
+      },
+    });
+    expect(full).toContain("--theme-primary-dark: #85AFA2;");
+    expect(full).toContain("--theme-primary: var(--theme-primary-dark);");
+    expect(full).toContain("--theme-link: var(--theme-link-dark);");
   });
 });
 

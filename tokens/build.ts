@@ -21,8 +21,13 @@ import {
   cvdSelectors,
   cvdSourceDir,
 } from "./constants.js";
-import { buildModeCSS } from "./modes.js";
-import type { BuildModeCSSOptions, ModeCondition } from "./modes.js";
+import { darkThemeRgb } from "./hooks/darkTheme.mjs";
+import { buildDarkThemeCSS, buildModeCSS, DARK_THEME_COLORS } from "./modes.js";
+import type {
+  BuildModeCSSOptions,
+  DarkThemeColor,
+  ModeCondition,
+} from "./modes.js";
 import type { ColorVisionDeficiency } from "./constants.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -232,13 +237,15 @@ function cvdConfig(cvd: ColorVisionDeficiency): Config {
  *
  * The RGB list distribution (`rgbColors.css`) holds its own version of each
  * mode: the same blocks are appended there with the mode's `--rgb-*` values.
- * With `adjustTheme`, those blocks also carry `--theme-rgb-*` values adjusted
- * for dark backgrounds (see `hooks/darkTheme.mjs`).
+ *
+ * With `darkTheme`, both distributions also get the dark theme colors: default
+ * `--theme-*-dark` / `--theme-rgb-*-dark` values on `:root`, and blocks that
+ * point the theme colors at them while the mode is on (`buildDarkThemeCSS`).
  */
 function appendModeConfig(
   sourceDir: string,
   mode: Omit<BuildModeCSSOptions, "tokens">,
-  { adjustTheme = false }: { adjustTheme?: boolean } = {},
+  { darkTheme }: { darkTheme?: ModeCondition & { selector: string } } = {},
 ): Config {
   const action = `append-${sourceDir}`;
   const rgbAction = `${action}-rgb`;
@@ -250,7 +257,7 @@ function appendModeConfig(
   return {
     // The base sources are included only so theme tokens (and the references
     // behind them) are available; `isSource` marks this mode's own tokens.
-    include: adjustTheme ? baseSources : [],
+    include: darkTheme ? baseSources : [],
     source: [path.resolve(__dirname, `semantic/${sourceDir}/**/*.json`)],
     hooks: {
       transforms,
@@ -265,6 +272,37 @@ function appendModeConfig(
                 tokens: dictionary.allTokens.filter((token) => token.isSource),
               }),
             );
+            if (!darkTheme) return;
+            // The default theme's dark colors, as full values and RGB lists.
+            const hex = {} as Record<DarkThemeColor, string>;
+            const rgbList = {} as Record<DarkThemeColor, string>;
+            for (const color of DARK_THEME_COLORS) {
+              const token = dictionary.allTokens.find(
+                ({ attributes }) =>
+                  attributes?.type === "theme" && attributes.item === color,
+              );
+              if (!token) throw new Error(`No theme token for "${color}".`);
+              const channels = Object.values(darkThemeRgb(token.value));
+              rgbList[color] = channels.join(", ");
+              hex[color] =
+                `#${channels.map((c) => c.toString(16).padStart(2, "0")).join("")}`.toUpperCase();
+            }
+            append(
+              "tokens",
+              buildDarkThemeCSS({
+                mode: darkTheme,
+                prefix: "theme",
+                defaults: hex,
+              }),
+            );
+            append(
+              "rgbColors",
+              buildDarkThemeCSS({
+                mode: darkTheme,
+                prefix: "theme-rgb",
+                defaults: rgbList,
+              }),
+            );
           },
           undo: () => {},
         },
@@ -277,9 +315,7 @@ function appendModeConfig(
                 // `color-scheme` and the like belong to tokens.css only.
                 declarations: [],
                 tokens: dictionary.allTokens.filter(
-                  (token) =>
-                    filters.rgbColorFilter(token) &&
-                    (token.isSource || token.attributes?.type === "theme"),
+                  (token) => token.isSource && filters.rgbColorFilter(token),
                 ),
               }),
             );
@@ -300,7 +336,7 @@ function appendModeConfig(
         transforms: [
           sdTransforms.attributeCti,
           "custom/name/rgbList",
-          adjustTheme ? "custom/value/rgbListDark" : "custom/value/rgbList",
+          "custom/value/rgbList",
         ],
         buildPath: getBuildPath("css"),
         actions: [rgbAction],
@@ -310,7 +346,7 @@ function appendModeConfig(
   };
 }
 
-const darkCondition: ModeCondition = {
+const darkCondition: ModeCondition & { selector: string } = {
   mediaQuery: COLOR_MODES.dark.mediaQuery,
   selector: COLOR_MODES.dark.selector,
   requireSelector: COLOR_SCHEME_OPT_IN_SELECTOR,
@@ -324,13 +360,13 @@ const highContrastCondition: ModeCondition = {
 };
 
 // Dark is opt-in: `[data-color-scheme="dark"]` forces it. With the attribute
-// present on `:root` and not `light`, it follows `prefers-color-scheme: dark`,
-// which matches how consumers scope their dark theme colors. With no attribute
-// (or `light`) the light palette always applies.
+// present on `:root` and not `light`, it follows `prefers-color-scheme: dark`.
+// With no attribute (or `light`) the light palette always applies. Theme colors
+// switch to the consumer's `-dark` versions under the same conditions.
 const darkConfig = appendModeConfig(
   "dark",
   { ...darkCondition, declarations: ["color-scheme: dark"] },
-  { adjustTheme: true },
+  { darkTheme: darkCondition },
 );
 
 // Dark + high contrast: applies only where both modes are active.

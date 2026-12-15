@@ -143,3 +143,65 @@ export function buildModeCSS({
     "",
   ].join("\n");
 }
+
+/** Theme colors a consumer can respecify for the dark color scheme. */
+export const DARK_THEME_COLORS = ["primary", "secondary", "tertiary"] as const;
+
+export type DarkThemeColor = (typeof DARK_THEME_COLORS)[number];
+
+interface BuildDarkThemeCSSOptions {
+  /** How dark is switched on. Its `selector` must be a single selector. */
+  mode: ModeCondition & { selector: string };
+  /**
+   * Custom property prefix: `theme` for full color values, `theme-rgb` for
+   * `r, g, b` lists.
+   */
+  prefix: "theme" | "theme-rgb";
+  /** Default value of each `--<prefix>-<color>-dark` custom property. */
+  defaults: Record<DarkThemeColor, string>;
+}
+
+/**
+ * Generates the CSS that switches theme colors in the dark color scheme.
+ *
+ * Consumers set theme colors on `:root`, after the design system stylesheet.
+ * For dark they set a second group, `--<prefix>-<color>-dark`, in the same
+ * rule. Two things are emitted here:
+ *
+ * 1. A `:root` block of defaults for that second group, which a consumer's
+ *    `:root` rule overrides the same way it overrides the light theme.
+ * 2. Dark blocks that point each theme color at its `-dark` version. These
+ *    hold references only, never a color value, so a consumer's theme can not
+ *    be replaced by the default theme's.
+ *
+ * The dark blocks must win over the consumer's `:root` rule, which comes later
+ * in source order. So the attribute block is emitted as `:root<selector>` as
+ * well as the bare selector (which still covers a dark subtree).
+ */
+export function buildDarkThemeCSS({
+  mode,
+  prefix,
+  defaults,
+}: BuildDarkThemeCSSOptions): string {
+  const names = [...DARK_THEME_COLORS, "link"];
+  const defaultVars = [
+    ...DARK_THEME_COLORS.map(
+      (color) => `  --${prefix}-${color}-dark: ${defaults[color]};`,
+    ),
+    `  --${prefix}-link-dark: var(--${prefix}-secondary-dark);`,
+  ];
+  return [
+    "",
+    ":root {",
+    ...defaultVars,
+    "}",
+    buildModeCSS({
+      ...mode,
+      selector: [`:root${mode.selector}`, mode.selector],
+      tokens: names.map((name) => ({
+        name: `${prefix}-${name}`,
+        value: `var(--${prefix}-${name}-dark)`,
+      })),
+    }),
+  ].join("\n");
+}

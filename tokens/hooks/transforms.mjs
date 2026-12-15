@@ -1,5 +1,4 @@
 import Color from "colorjs.io";
-import { darkThemeRgb, toRgb } from "./darkTheme.mjs";
 
 /**
  * Custom transforms for style-dictionary.
@@ -56,21 +55,6 @@ export const transforms = {
       const [r, g, b] = new Color(original.value)
         .to("srgb")
         .coords.map((channel) => Math.round(channel * 255));
-      return `${r}, ${g}, ${b}`;
-    },
-  },
-  // The dark scheme's RGB lists: theme colors are adjusted for dark
-  // backgrounds, every other color converts as in `custom/value/rgbList`.
-  // Theme tokens are references, so this has to be transitive; by the time it
-  // runs on one, the value it points at is already an RGB list.
-  "custom/value/rgbListDark": {
-    type: "value",
-    transitive: true,
-    filter: ({ attributes }) => attributes.category === "color",
-    transform: ({ value, attributes }) => {
-      const color = /^\d+, \d+, \d+$/.test(value) ? `rgb(${value})` : value;
-      const { r, g, b } =
-        attributes.type === "theme" ? darkThemeRgb(color) : toRgb(color);
       return `${r}, ${g}, ${b}`;
     },
   },

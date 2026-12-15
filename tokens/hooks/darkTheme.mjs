@@ -1,7 +1,11 @@
 /**
- * NDS provides a default value for `--theme` tokens, so for the sake of documentation,
- * we also build a lightened version of theme colors here.
- * In practice, the consumer will be setting this in CSS var overrides using whatever method they see fit.
+ * Lifts a theme color for the dark color scheme.
+ *
+ * The token build uses this for one thing: the default values of
+ * `--theme-*-dark` and `--theme-rgb-*-dark`, which are the default theme's
+ * colors on a dark background. Consumers set their own dark theme colors in
+ * CSS, however they choose to derive them, so nothing here runs on their
+ * colors.
  */
 import Color from "colorjs.io";
 
@@ -52,7 +56,7 @@ const oklabToRgb = ({ L, a, b }) => {
 };
 
 /** Parses any CSS color (hex, `rgb()`, named) into 0-255 `{ r, g, b }`. */
-export const toRgb = (color) => {
+const toRgb = (color) => {
   const [r, g, b] = new Color(color)
     .to("srgb")
     .coords.map((channel) => Math.round(channel * 255));

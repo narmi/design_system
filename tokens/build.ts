@@ -20,8 +20,8 @@ import {
   cvdSelectors,
   cvdSourceDir,
 } from "./constants.js";
-import { buildModeCSS, buildCombinedModeCSS } from "./modes.js";
-import type { ModeCondition } from "./modes.js";
+import { buildModeCSS } from "./modes.js";
+import type { BuildModeCSSOptions, ModeCondition } from "./modes.js";
 import type { ColorVisionDeficiency } from "./constants.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -226,12 +226,12 @@ function cvdConfig(cvd: ColorVisionDeficiency): Config {
 
 /**
  * Builds a style-dictionary config that compiles one `semantic/<dir>` source
- * and appends the CSS returned by `render` to the CSS/SCSS distributions,
- * mirroring the high contrast setup.
+ * and appends its tokens to the CSS/SCSS distributions as the override blocks
+ * `mode` describes, mirroring the high contrast setup.
  */
 function appendModeConfig(
   sourceDir: string,
-  render: (tokens: Parameters<typeof buildModeCSS>[0]["tokens"]) => string,
+  mode: Omit<BuildModeCSSOptions, "tokens">,
 ): Config {
   const action = `append-${sourceDir}`;
   return {
@@ -242,7 +242,10 @@ function appendModeConfig(
       actions: {
         [action]: {
           do: (dictionary) => {
-            const modeBlock = render(dictionary.allTokens);
+            const modeBlock = buildModeCSS({
+              ...mode,
+              tokens: dictionary.allTokens,
+            });
             const cssDir = getBuildPath("css");
             fs.appendFileSync(`${cssDir}tokens.css`, modeBlock);
             fs.appendFileSync(`${cssDir}tokens.scss`, modeBlock);
@@ -277,23 +280,16 @@ const highContrastCondition: ModeCondition = {
 
 // Dark: `[data-color-mode="dark"]` forces it; otherwise it follows
 // `prefers-color-scheme: dark` unless `[data-color-mode="light"]` opts out.
-const darkConfig = appendModeConfig("dark", (tokens) =>
-  buildModeCSS({
-    ...darkCondition,
-    declarations: ["color-scheme: dark"],
-    tokens,
-  }),
-);
+const darkConfig = appendModeConfig("dark", {
+  ...darkCondition,
+  declarations: ["color-scheme: dark"],
+});
 
-// Dark + high contrast. Must be appended after both single-mode blocks.
-const darkContrastMoreConfig = appendModeConfig(
-  "dark-contrast-more",
-  (tokens) =>
-    buildCombinedModeCSS({
-      modes: [darkCondition, highContrastCondition],
-      tokens,
-    }),
-);
+// Dark + high contrast: applies only where both modes are active.
+const darkContrastMoreConfig = appendModeConfig("dark-contrast-more", {
+  ...darkCondition,
+  and: highContrastCondition,
+});
 
 // ─── Build ───────────────────────────────────────────────────────────────────
 

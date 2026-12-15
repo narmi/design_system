@@ -7,7 +7,8 @@ import type { TransformedToken } from "style-dictionary/types";
  */
 type ModeToken = Pick<TransformedToken, "name"> & { value: string | number };
 
-interface BuildModeCSSOptions {
+/** How a mode is switched on: by an attribute and, optionally, by the OS. */
+export interface ModeCondition {
   /**
    * Optional OS-level media query (e.g. `(prefers-contrast: more)`). When
    * omitted, only the attribute-selector block is emitted — used for modes
@@ -21,13 +22,21 @@ interface BuildModeCSSOptions {
    * reuse one set of overrides.
    */
   selector: string | string[];
-  tokens: ModeToken[];
   /**
    * Optional attribute selector that, when present on `:root`, should suppress
    * the media-query override. This lets consumers (and Storybook) force a
    * "standard" contrast palette even when the OS reports `prefers-contrast: more`.
    */
   excludeSelector?: string;
+}
+
+export interface BuildModeCSSOptions extends ModeCondition {
+  /**
+   * A second mode that must be active as well (e.g. dark `and` high contrast).
+   * The overrides then apply only where both modes are on.
+   */
+  and?: ModeCondition;
+  tokens: ModeToken[];
   /**
    * Extra declarations emitted before the token overrides in every block
    * (e.g. `color-scheme: dark`). Written without a trailing semicolon.
@@ -35,14 +44,10 @@ interface BuildModeCSSOptions {
   declarations?: string[];
 }
 
-const formatDeclarations = (
-  tokens: ModeToken[],
-  declarations: string[] = [],
-): string =>
-  [
-    ...declarations.map((declaration) => `    ${declaration};`),
-    ...tokens.map((token) => `    --${token.name}: ${token.value};`),
-  ].join("\n");
+const selectorsOf = (mode: ModeCondition): string[] => [mode.selector].flat();
+
+const rootUnless = (...excluded: (string | undefined)[]): string =>
+  `:root${excluded.map((selector) => (selector ? `:not(${selector})` : "")).join("")}`;
 
 /**
  * Generates CSS override blocks for a given mode.
@@ -54,74 +59,24 @@ const formatDeclarations = (
  * When `excludeSelector` is provided, the media-query block is scoped to
  * `:root:not(<excludeSelector>)` so an explicit user preference can opt out
  * of the OS-driven override.
+ *
+ * When `and` is provided, the blocks cover the intersection of the two modes.
+ * Each mode can be switched on by its attribute or by the OS, so one block is
+ * emitted for each combination: both attributes, either attribute with the
+ * other mode's media query, and both media queries. Every selector is more
+ * specific than the single-mode blocks it has to beat, so the combined values
+ * win regardless of source order.
  */
 export function buildModeCSS({
-  mediaQuery,
-  selector,
+  and,
   tokens,
-  excludeSelector,
   declarations = [],
+  ...mode
 }: BuildModeCSSOptions): string {
-  const vars = formatDeclarations(tokens, declarations);
-
-  const attributeSelector = Array.isArray(selector)
-    ? selector.join(",\n")
-    : selector;
-
-  const mediaBlock = mediaQuery
-    ? [
-        "",
-        `@media ${mediaQuery} {`,
-        `  ${excludeSelector ? `:root:not(${excludeSelector})` : ":root"} {`,
-        vars,
-        "  }",
-        "}",
-      ]
-    : [];
-
-  return [...mediaBlock, "", `${attributeSelector} {`, vars, "}", ""].join(
-    "\n",
-  );
-}
-
-/** How one side of a combined mode is activated. */
-export interface ModeCondition {
-  /** OS-level media query that activates the mode. */
-  mediaQuery: string;
-  /** Attribute selector that forces the mode on. */
-  selector: string;
-  /** Attribute selector on `:root` that suppresses the media query. */
-  excludeSelector: string;
-}
-
-interface BuildCombinedModeCSSOptions {
-  /** The two modes that must both be active (e.g. dark + high contrast). */
-  modes: [ModeCondition, ModeCondition];
-  tokens: ModeToken[];
-}
-
-/**
- * Generates CSS override blocks for the intersection of two modes, e.g. dark
- * AND high contrast.
- *
- * Each mode can be switched on by its attribute or by the OS, so there are four
- * ways for both to be active and one block is emitted for each:
- *
- * 1. both attributes
- * 2. first attribute + second media query
- * 3. first media query + second attribute
- * 4. both media queries
- *
- * Every selector is more specific than the single-mode blocks it has to beat,
- * so the combined values win regardless of source order.
- */
-export function buildCombinedModeCSS({
-  modes: [a, b],
-  tokens,
-}: BuildCombinedModeCSSOptions): string {
-  const vars = formatDeclarations(tokens);
-  const rootUnless = (...excluded: string[]) =>
-    `:root${excluded.map((selector) => `:not(${selector})`).join("")}`;
+  const vars = [
+    ...declarations.map((declaration) => `    ${declaration};`),
+    ...tokens.map((token) => `    --${token.name}: ${token.value};`),
+  ].join("\n");
 
   const block = (selectors: string[], mediaQuery?: string): string[] => {
     const indent = mediaQuery ? "  " : "";
@@ -135,28 +90,44 @@ export function buildCombinedModeCSS({
       : ["", ...rule];
   };
 
+  if (!and) {
+    return [
+      ...(mode.mediaQuery
+        ? block([rootUnless(mode.excludeSelector)], mode.mediaQuery)
+        : []),
+      ...block(selectorsOf(mode)),
+      "",
+    ].join("\n");
+  }
+
   // The attribute for one mode, with the other mode coming from the OS. The
   // attribute may sit on `:root` itself or on a descendant.
   const attributeWithMedia = (attribute: ModeCondition, os: ModeCondition) => {
+    if (!os.mediaQuery) return [];
     const root = rootUnless(os.excludeSelector);
     return block(
-      [`${root}${attribute.selector}`, `${root} ${attribute.selector}`],
+      selectorsOf(attribute).flatMap((selector) => [
+        `${root}${selector}`,
+        `${root} ${selector}`,
+      ]),
       os.mediaQuery,
     );
   };
 
   return [
-    ...block([
-      `${a.selector}${b.selector}`,
-      `${a.selector} ${b.selector}`,
-      `${b.selector} ${a.selector}`,
-    ]),
-    ...attributeWithMedia(a, b),
-    ...attributeWithMedia(b, a),
     ...block(
-      [rootUnless(a.excludeSelector, b.excludeSelector)],
-      `${a.mediaQuery} and ${b.mediaQuery}`,
+      selectorsOf(mode).flatMap((a) =>
+        selectorsOf(and).flatMap((b) => [`${a}${b}`, `${a} ${b}`, `${b} ${a}`]),
+      ),
     ),
+    ...attributeWithMedia(mode, and),
+    ...attributeWithMedia(and, mode),
+    ...(mode.mediaQuery && and.mediaQuery
+      ? block(
+          [rootUnless(mode.excludeSelector, and.excludeSelector)],
+          `${mode.mediaQuery} and ${and.mediaQuery}`,
+        )
+      : []),
     "",
   ].join("\n");
 }

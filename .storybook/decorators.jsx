@@ -22,14 +22,9 @@ export const NdsStyles = (Story, context) => {
   const colorVision = context.globals?.colorVision;
 
   useEffect(() => {
-    const root = document.documentElement;
-    // "dark" / "light" force that mode; "system" follows the OS media query.
-    const value = [COLOR_MODES.dark.value, COLOR_MODES.light.value].includes(
-      colorMode,
-    )
-      ? colorMode
-      : COLOR_MODES.system.value;
-    root.setAttribute(COLOR_MODE_ATTRIBUTE, value);
+    // The global's values are the attribute's values; the CSS treats "system"
+    // like no attribute and follows the OS media query.
+    document.documentElement.setAttribute(COLOR_MODE_ATTRIBUTE, colorMode);
   }, [colorMode]);
 
   useEffect(() => {
@@ -65,7 +60,7 @@ export const NdsStyles = (Story, context) => {
     );
   }
   return (
-    <div style={{ margin: "3em", background: "var(--bgColor-white)" }}>
+    <div style={{ margin: "3em" }}>
       {ndsStyleTag}
       <Story />
     </div>

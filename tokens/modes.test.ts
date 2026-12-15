@@ -1,6 +1,6 @@
 import fs from "fs";
 import path from "path";
-import { buildCombinedModeCSS, buildModeCSS } from "./modes";
+import { buildModeCSS } from "./modes";
 import { COLOR_MODES } from "./constants";
 
 const tokens = [{ name: "bgColor-white", value: "#161616" }];
@@ -52,8 +52,8 @@ describe("buildModeCSS", () => {
   });
 });
 
-describe("buildCombinedModeCSS", () => {
-  const css = buildCombinedModeCSS({ modes: [dark, highContrast], tokens });
+describe("buildModeCSS with a second mode", () => {
+  const css = buildModeCSS({ ...dark, and: highContrast, tokens });
 
   it("covers both attributes", () => {
     expect(css).toContain(

@@ -10,10 +10,6 @@
   // scheme the theme color can be anything, so the browser picks black or
   // white against it with `contrast-color()`. `light-dark()` follows the
   // `color-scheme` that the dark token blocks set.
-  //
-  // Each step is behind `@supports` because a declaration containing `var()`
-  // is never dropped at parse time: an unsupported function would leave the
-  // label with no color at all instead of falling back to the line above.
   &,
   &:hover {
     color: var(--color-white);

@@ -102,6 +102,36 @@ $breakpoints: (
 }
 
 /**
+ * Conditionally apply styles in the dark color scheme
+ *
+ * Expands into the same two selectors the token pipeline emits for dark: a
+ * `prefers-color-scheme: dark` media query, scoped to a `data-color-scheme`
+ * attribute on `:root` that is not `light`, and a `[data-color-scheme="dark"]`
+ * block. Prefer mode-aware tokens; reach for this only when a token cannot
+ * express the difference.
+ *
+ * @usage
+ * .nds-tag {
+ *   color: var(--color-white);
+ *
+ *   @include colorSchemeDark {
+ *     color: var(--bgColor-white);
+ *   }
+ * }
+ */
+@mixin colorSchemeDark {
+  @media (prefers-color-scheme: dark) {
+    :root[data-color-scheme]:not([data-color-scheme="light"]) & {
+      @content;
+    }
+  }
+
+  [data-color-scheme="dark"] & {
+    @content;
+  }
+}
+
+/**
 * Placeholder: Visually hide the selected element
 *
 * selector {

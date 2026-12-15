@@ -61,6 +61,22 @@ site is preserved in both blocks via \`&\`.
 }
 \`\`\`
 
+### Authoring dark scheme overrides in components
+
+Mode-aware tokens cover most cases. Where a token cannot express the difference,
+the \`colorSchemeDark\` Sass mixin fences styles to the dark color scheme. It
+expands into the same two selectors the token pipeline emits for dark.
+
+\`\`\`scss
+.nds-button--primary {
+  color: var(--color-white);
+
+  @include colorSchemeDark {
+    color: var(--bgColor-white);
+  }
+}
+\`\`\`
+
 **Use the "Color Mode" and "Contrast" toolbar buttons to switch between states and see the changes below.**
         `,
       },

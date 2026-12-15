@@ -7,6 +7,15 @@
     text-decoration: none;
     filter: opacity(80%);
   }
+
+  // Theme colors are light in the dark scheme, so the label takes the dark
+  // surface color instead of white.
+  @include colorSchemeDark {
+    &,
+    &:hover {
+      color: var(--bgColor-white);
+    }
+  }
 }
 
 %btn-kind-secondary {

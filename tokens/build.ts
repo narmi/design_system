@@ -278,8 +278,8 @@ const highContrastCondition: ModeCondition = {
   excludeSelector: COLOR_MODES.standardContrast.selector,
 };
 
-// Dark: `[data-color-mode="dark"]` forces it; otherwise it follows
-// `prefers-color-scheme: dark` unless `[data-color-mode="light"]` opts out.
+// Dark: `[data-color-scheme="dark"]` forces it; otherwise it follows
+// `prefers-color-scheme: dark` unless `[data-color-scheme="light"]` opts out.
 const darkConfig = appendModeConfig("dark", {
   ...darkCondition,
   declarations: ["color-scheme: dark"],

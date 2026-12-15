@@ -33,12 +33,12 @@ describe("buildModeCSS", () => {
   it("emits a media query block that the light sentinel opts out of", () => {
     const css = buildModeCSS({ ...dark, tokens });
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
-    expect(css).toContain(':root:not([data-color-mode="light"]) {');
+    expect(css).toContain(':root:not([data-color-scheme="light"]) {');
   });
 
   it("emits an attribute block that forces the mode", () => {
     const css = buildModeCSS({ ...dark, tokens });
-    expect(css).toContain('\n[data-color-mode="dark"] {');
+    expect(css).toContain('\n[data-color-scheme="dark"] {');
     expect(css).toContain("--bgColor-white: #161616;");
   });
 
@@ -57,21 +57,21 @@ describe("buildModeCSS with a second mode", () => {
 
   it("covers both attributes", () => {
     expect(css).toContain(
-      '[data-color-mode="dark"][data-prefers-contrast="more"]',
+      '[data-color-scheme="dark"][data-prefers-contrast="more"]',
     );
   });
 
   it("covers the dark attribute with OS contrast", () => {
     expect(css).toContain("@media (prefers-contrast: more) {");
     expect(css).toContain(
-      ':root:not([data-prefers-contrast="less"])[data-color-mode="dark"]',
+      ':root:not([data-prefers-contrast="less"])[data-color-scheme="dark"]',
     );
   });
 
   it("covers OS dark with the contrast attribute", () => {
     expect(css).toContain("@media (prefers-color-scheme: dark) {");
     expect(css).toContain(
-      ':root:not([data-color-mode="light"])[data-prefers-contrast="more"]',
+      ':root:not([data-color-scheme="light"])[data-prefers-contrast="more"]',
     );
   });
 
@@ -80,7 +80,7 @@ describe("buildModeCSS with a second mode", () => {
       "@media (prefers-color-scheme: dark) and (prefers-contrast: more) {",
     );
     expect(css).toContain(
-      ':root:not([data-color-mode="light"]):not([data-prefers-contrast="less"]) {',
+      ':root:not([data-color-scheme="light"]):not([data-prefers-contrast="less"]) {',
     );
   });
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from "react";
 import {
   COLOR_MODES,
-  COLOR_MODE_ATTRIBUTE,
+  COLOR_SCHEME_ATTRIBUTE,
   CVD_ATTRIBUTE,
 } from "../tokens/constants";
 
@@ -24,7 +24,7 @@ export const NdsStyles = (Story, context) => {
   useEffect(() => {
     // The global's values are the attribute's values; the CSS treats "system"
     // like no attribute and follows the OS media query.
-    document.documentElement.setAttribute(COLOR_MODE_ATTRIBUTE, colorMode);
+    document.documentElement.setAttribute(COLOR_SCHEME_ATTRIBUTE, colorMode);
   }, [colorMode]);
 
   useEffect(() => {

@@ -10,13 +10,13 @@ Color modes allow the design system to adapt to user preferences like dark mode 
 high contrast.
 
 Light/dark is a three-state user preference stored on the \`<html>\` element as a
-\`data-color-mode\` attribute:
+\`data-color-scheme\` attribute:
 
-- \`data-color-mode="system"\` (or _no attribute_) → **System**: follow the OS via the
+- \`data-color-scheme="system"\` (or _no attribute_) → **System**: follow the OS via the
   \`prefers-color-scheme: dark\` media query
-- \`data-color-mode="light"\` → **Light**: always use the light palette, even when the
+- \`data-color-scheme="light"\` → **Light**: always use the light palette, even when the
   OS reports dark
-- \`data-color-mode="dark"\` → **Dark**: always use the dark palette
+- \`data-color-scheme="dark"\` → **Dark**: always use the dark palette
 
 Dark mode currently covers ink (\`--font-color-*\`, \`--border-color-default\`,
 \`--border-color-light\`) and background (\`--bgColor-*\`) tokens. It combines with

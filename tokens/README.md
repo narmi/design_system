@@ -40,14 +40,14 @@ tokens/
 
 Modes are managed as additive CSS overrides appended to `tokens.css`:
 
-- **Light/Dark**: a three-state user preference, driven by a `data-color-mode`
+- **Light/Dark**: a three-state user preference, driven by a `data-color-scheme`
   attribute on the `<html>` element:
-  - `data-color-mode="system"` (or _no attribute_) → follow the OS:
+  - `data-color-scheme="system"` (or _no attribute_) → follow the OS:
     `@media (prefers-color-scheme: dark)` applies when the OS reports dark.
-  - `data-color-mode="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
-  - `data-color-mode="light"` → the user asked for light ALWAYS, suppressing the
+  - `data-color-scheme="dark"` → the user asked for dark ALWAYS, regardless of OS setting.
+  - `data-color-scheme="light"` → the user asked for light ALWAYS, suppressing the
     OS-driven media query. The emitted media-query rule is scoped to
-    `:root:not([data-color-mode="light"])` so a stored preference of light wins
+    `:root:not([data-color-scheme="light"])` so a stored preference of light wins
     over an OS that reports dark.
 
   Dark blocks also set `color-scheme: dark` so native controls and scrollbars follow.

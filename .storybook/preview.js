@@ -45,15 +45,18 @@ export const parameters = {
   },
 };
 
+// Each toolbar button shows its selected item (`dynamicTitle`), so every item
+// title names its setting as well as its value. Otherwise the buttons read
+// "System", "System", ... with nothing to tell them apart.
 export const globalTypes = {
   colorMode: {
     description: "Color mode (light/dark)",
     toolbar: {
       title: "Color Mode",
       items: [
-        { value: "system", title: "System" },
-        { value: "light", title: "Light" },
-        { value: "dark", title: "Dark" },
+        { value: "system", title: "Color mode: System" },
+        { value: "light", title: "Color mode: Light" },
+        { value: "dark", title: "Color mode: Dark" },
       ],
       dynamicTitle: true,
     },
@@ -63,9 +66,9 @@ export const globalTypes = {
     toolbar: {
       title: "Contrast",
       items: [
-        { value: "system", title: "System" },
-        { value: "standard", title: "Standard" },
-        { value: "more", title: "High Contrast" },
+        { value: "system", title: "Contrast: System" },
+        { value: "standard", title: "Contrast: Standard" },
+        { value: "more", title: "Contrast: High" },
       ],
       dynamicTitle: true,
     },
@@ -75,9 +78,12 @@ export const globalTypes = {
     toolbar: {
       title: "Color Vision",
       items: [
-        { value: "none", title: "Typical Vision" },
-        { value: "red-green", title: "Protanopia / Deuteranopia" },
-        { value: "tritanopia", title: "Tritanopia" },
+        { value: "none", title: "Color vision: Typical" },
+        {
+          value: "red-green",
+          title: "Color vision: Protanopia / Deuteranopia",
+        },
+        { value: "tritanopia", title: "Color vision: Tritanopia" },
       ],
       dynamicTitle: true,
     },

@@ -19,7 +19,7 @@
 .nds-field-date-popover {
   --nds-layer-gap: var(--space-xs);
   @extend %nds-dropdown-layer;
-  background: var(--color-white);
+  background: var(--bgColor-white);
   box-shadow: var(--elevation-middle);
 }
 

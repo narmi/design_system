@@ -211,7 +211,7 @@
         // add a border to the pill in high contrast mode
         @include contrastMore {
           border: 1px solid var(--border-color-default);
-          background-color: white;
+          background-color: var(--bgColor-white);
         }
       }
     }

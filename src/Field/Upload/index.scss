@@ -93,7 +93,7 @@ $upload-container-bp-s: 340px;
     border: 1px solid var(--border-color-default);
     border-radius: var(--border-radius-default);
     padding: var(--space-default);
-    background-color: var(--color-white);
+    background-color: var(--bgColor-white);
 
     // `idle` and `error` are intentionally unstyled: plain semantic markup,
     // with failures announced by the `.nds-field-errors` region instead.

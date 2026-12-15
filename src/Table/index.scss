@@ -35,7 +35,7 @@
 }
 
 .nds-table-body {
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   border-radius: var(--border-radius-default);
 }
 
@@ -154,7 +154,7 @@
   .nds-table-body
     .nds-table-row
     > :is(.nds-table-cell, .nds-table-cell-wrapper):first-child {
-    background-color: var(--color-white);
+    background-color: var(--bgColor-white);
   }
 }
 
@@ -179,7 +179,7 @@
   .nds-table-body
     .nds-table-row
     > :is(.nds-table-cell, .nds-table-cell-wrapper):last-child {
-    background-color: var(--color-white);
+    background-color: var(--bgColor-white);
   }
 }
 
@@ -243,6 +243,6 @@
         rgba(var(--theme-rgb-primary), var(--alpha-5)),
         rgba(var(--theme-rgb-primary), var(--alpha-5))
       ),
-      linear-gradient(var(--color-white), var(--color-white));
+      linear-gradient(var(--bgColor-white), var(--bgColor-white));
   }
 }

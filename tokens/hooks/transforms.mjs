@@ -1,4 +1,4 @@
-import tinycolor from "tinycolor2";
+import { toRgb } from "./color.mjs";
 import { darkThemeRgb } from "./darkTheme.mjs";
 
 /**
@@ -52,7 +52,7 @@ export const transforms = {
     type: "value",
     filter: ({ attributes }) => attributes.category === "color",
     transform: ({ original }) => {
-      const { r, g, b } = tinycolor(original.value).toRgb();
+      const { r, g, b } = toRgb(original.value);
       return `${r}, ${g}, ${b}`;
     },
   },
@@ -67,9 +67,7 @@ export const transforms = {
     transform: ({ value, attributes }) => {
       const color = /^\d+, \d+, \d+$/.test(value) ? `rgb(${value})` : value;
       const { r, g, b } =
-        attributes.type === "theme"
-          ? darkThemeRgb(color)
-          : tinycolor(color).toRgb();
+        attributes.type === "theme" ? darkThemeRgb(color) : toRgb(color);
       return `${r}, ${g}, ${b}`;
     },
   },

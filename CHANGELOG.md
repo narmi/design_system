@@ -3,6 +3,24 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.41.0](https://github.com/narmi/design_system/compare/v6.40.0...v6.41.0) (2026-12-16)
+
+### feat
+
+* **Chip:** add hasTooltipWhenTruncated to show truncated labels in full ([d814bfa](https://github.com/narmi/design_system/commit/d814bfa6876ca737a16f6bfda7a30bd27ede7702))
+
+### fix
+
+* **Chip:** truncate long labels to fit their container, with a tooltip ([0b26615](https://github.com/narmi/design_system/commit/0b26615b72dbeebe0b973250ff4b67cffa877457))
+
+### perf
+
+* **Chip:** only track the label element when hasTooltipWhenTruncated is set ([b66a508](https://github.com/narmi/design_system/commit/b66a508fed94fc7e32a1dfd9d92a3df57df08624))
+
+### test
+
+* accept the callback in the ResizeObserver stub ([5b5dfc9](https://github.com/narmi/design_system/commit/5b5dfc9f3cc93d398e4e549e3421607febb75376))
+
 ## [6.40.0](https://github.com/narmi/design_system/compare/v6.39.3...v6.40.0) (2026-12-15)
 
 ### docs

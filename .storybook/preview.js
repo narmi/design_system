@@ -45,19 +45,28 @@ export const parameters = {
   },
 };
 
+// The color mode selector is only offered in local development
+// (`storybook dev`, and the Vitest story tests). The published Storybook
+// (`storybook build`) has no selector and always renders the light palette.
+const hasColorModeSelector = import.meta.env.DEV;
+
 export const globalTypes = {
-  colorMode: {
-    description: "Color mode (light/dark)",
-    toolbar: {
-      title: "Color Mode",
-      items: [
-        { value: "system", title: "Color mode: System" },
-        { value: "light", title: "Color mode: Light" },
-        { value: "dark", title: "Color mode: Dark" },
-      ],
-      dynamicTitle: true,
-    },
-  },
+  ...(hasColorModeSelector
+    ? {
+        colorMode: {
+          description: "Color mode (light/dark)",
+          toolbar: {
+            title: "Color Mode",
+            items: [
+              { value: "system", title: "Color mode: System" },
+              { value: "light", title: "Color mode: Light" },
+              { value: "dark", title: "Color mode: Dark" },
+            ],
+            dynamicTitle: true,
+          },
+        },
+      }
+    : {}),
   contrast: {
     description: "Color contrast mode",
     toolbar: {
@@ -88,7 +97,7 @@ export const globalTypes = {
 };
 
 export const initialGlobals = {
-  colorMode: "system",
+  colorMode: hasColorModeSelector ? "system" : "light",
   contrast: "system",
   colorVision: "none",
 };

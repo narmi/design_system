@@ -45,10 +45,30 @@ export const parameters = {
   },
 };
 
-// The color mode selector is only offered in local development
+// The color mode selector is always offered in local development
 // (`storybook dev`, and the Vitest story tests). The published Storybook
-// (`storybook build`) has no selector and always renders the light palette.
-const hasColorModeSelector = import.meta.env.DEV;
+// (`storybook build`) hides it and always renders the light palette, unless
+// the page is opened with `?planedogs=true`.
+const COLOR_MODE_FLAG = "planedogs";
+
+const hasColorModeFlag = () => {
+  const isFlagSet = (targetWindow) =>
+    new URLSearchParams(targetWindow.location.search).get(COLOR_MODE_FLAG) ===
+    "true";
+  try {
+    // Stories render in an iframe; the flag is on the manager's (parent) URL.
+    // Remember it for the session so it survives reloads and navigation.
+    if (isFlagSet(window) || isFlagSet(window.parent)) {
+      window.sessionStorage.setItem(COLOR_MODE_FLAG, "true");
+    }
+    return window.sessionStorage.getItem(COLOR_MODE_FLAG) === "true";
+  } catch {
+    // Cross-origin parent or storage unavailable: leave the selector hidden.
+    return false;
+  }
+};
+
+const hasColorModeSelector = import.meta.env.DEV || hasColorModeFlag();
 
 export const globalTypes = {
   ...(hasColorModeSelector

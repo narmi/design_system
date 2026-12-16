@@ -104,7 +104,7 @@ const Chip = ({
 
   const chipLabel = (
     <div
-      ref={setLabelElement}
+      ref={hasTooltipWhenTruncated ? setLabelElement : undefined}
       className={cc([
         "nds-chip-label",
         "whiteSpace--truncate",

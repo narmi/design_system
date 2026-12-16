@@ -4,34 +4,48 @@
   position: relative;
   overflow: hidden;
 
-  line {
-    stroke: var(--theme-primary);
-  }
-
   &--m {
     height: rem(8px);
     border-radius: rem(16px);
-    line {
-      stroke-width: rem(8px);
-    }
+    --nds-progressbar-cap: #{rem(4px)};
   }
 
   &--s {
     height: rem(4px);
     border-radius: rem(8px);
-    line {
-      stroke-width: rem(4px);
-    }
+    --nds-progressbar-cap: #{rem(2px)};
   }
 
   &--fullBleed {
     border-radius: 0;
   }
+
+  // a full bar has no leading edge to round off
+  &--complete {
+    --nds-progressbar-cap: 0;
+  }
 }
 
-.nds-progressbar svg {
-  width: 100%;
-  height: 100%;
+// A full-width bar slid left by the incomplete amount.
+// `transform` percentages resolve against the fill's own width,
+// which is the track width.
+.nds-progressbar-fill {
   position: absolute;
   inset: 0;
+  background: var(--theme-primary);
+  border-radius: 0 var(--nds-progressbar-cap) var(--nds-progressbar-cap) 0;
+  transform: translateX(calc(var(--nds-progressbar-pct) - 100%));
+  transition:
+    transform 0.5s cubic-bezier(0, 0, 0.5, 1),
+    border-radius 0.5s cubic-bezier(0, 0, 0.5, 1);
+
+  // Where the bar starts the first time it is rendered. Browsers without
+  // `@starting-style` skip the mount animation and render the bar in place.
+  @starting-style {
+    transform: translateX(calc(var(--nds-progressbar-from) - 100%));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    transition: none;
+  }
 }

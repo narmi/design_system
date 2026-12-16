@@ -2,6 +2,10 @@
 import "@testing-library/jest-dom/vitest";
 
 class MockResizeObserver {
+  // Like the real ResizeObserver, take the callback it would call on resize.
+  constructor(callback) {
+    this.callback = callback;
+  }
   observe() {}
   disconnect() {}
   unobserve() {}

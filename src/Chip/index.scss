@@ -10,7 +10,8 @@
   font-size: var(--font-size-s);
   padding: rem(2px) var(--space-s);
   width: fit-content;
-  max-width: 60ch; // label truncates when max constraint is reached.
+  // label truncates at 60ch, or sooner when the chip's container is narrower.
+  max-width: min(60ch, 100%);
 
   // Variant where entire chip is clickable
   &--button {
@@ -62,6 +63,12 @@
   &--hasBorder {
     border: 1px solid;
   }
+}
+
+// Unlike the chip's other row items, the label may shrink so it can truncate.
+.nds-chip .nds-chip-labelItem {
+  flex-shrink: 1;
+  min-width: 0;
 }
 
 .nds-chip-label {

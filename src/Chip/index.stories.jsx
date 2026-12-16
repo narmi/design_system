@@ -127,6 +127,30 @@ export const Kinds = () => (
   </ul>
 );
 
+const longLabel =
+  "A very long label that keeps going well past the width of its container";
+export const LabelTruncation = () => (
+  <>
+    <p>
+      Long labels truncate with an ellipsis at 60 characters wide, or sooner
+      when the Chip&apos;s container is narrower. Hover or focus a truncated
+      label to see it in full.
+    </p>
+    <div className="margin--bottom">
+      <Chip kind="info" label={`${longLabel} and past the 60ch limit`} />
+    </div>
+    <div className="margin--bottom" style={{ width: "160px" }}>
+      <Chip kind="error" label={longLabel} />
+    </div>
+    <div className="margin--bottom" style={{ width: "160px" }}>
+      <Chip kind="success" label={longLabel} startIcon="sun" count="5" />
+    </div>
+    <div style={{ width: "160px" }}>
+      <Chip kind="warn" label="Short label" />
+    </div>
+  </>
+);
+
 export default {
   title: "Components/Chip",
   component: Chip,

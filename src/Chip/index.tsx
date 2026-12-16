@@ -1,7 +1,8 @@
-import React from "react";
+import React, { useEffect, useState } from "react";
 import cc from "classcat";
 import Row from "../Row";
 import Count from "../Count";
+import Tooltip from "../Tooltip";
 import AsElement from "../util/AsElement";
 import type { IconName } from "../types/Icon.types";
 
@@ -47,8 +48,29 @@ export interface ChipProps {
 }
 
 /**
+ * Tracks whether an element's text is cut off, rechecking when the element
+ * resizes or its text changes.
+ */
+const useIsTruncated = (element: HTMLElement | null, text: string) => {
+  const [isTruncated, setIsTruncated] = useState(false);
+
+  useEffect(() => {
+    if (!element) return undefined;
+    const update = () =>
+      setIsTruncated(element.scrollWidth > element.clientWidth);
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [element, text]);
+
+  return isTruncated;
+};
+
+/**
  * Component for rendering status, filters, selection, and more.
  * A `Chip` may contain between 0 and 1 click targets - never more.
+ * When a long label is truncated, the full label shows in a `Tooltip`.
  *
  * Supersedes `Tag`.
  */
@@ -65,9 +87,24 @@ const Chip = ({
   isLabelVisible = true,
   isLabelSelectable = false,
 }: ChipProps) => {
+  const [labelElement, setLabelElement] = useState<HTMLDivElement | null>(null);
+  const isLabelTruncated = useIsTruncated(labelElement, label);
   const isButton = typeof onClick === "function";
   const isDismissable = !isButton && typeof onDismiss === "function";
   const countKind = kind === "primary" || kind === "secondary" ? "theme" : kind;
+
+  const chipLabel = (
+    <div
+      ref={setLabelElement}
+      className={cc([
+        "nds-chip-label",
+        "whiteSpace--truncate",
+        { "nds-chip-label--selectable": isLabelSelectable },
+      ])}
+    >
+      {label}
+    </div>
+  );
 
   return (
     <AsElement
@@ -98,16 +135,20 @@ const Chip = ({
           </Row.Item>
         )}
         {isLabelVisible && (
-          <Row.Item shrink>
-            <div
-              className={cc([
-                "nds-chip-label",
-                "whiteSpace--truncate",
-                { "nds-chip-label--selectable": isLabelSelectable },
-              ])}
-            >
-              {label}
-            </div>
+          <Row.Item shrink className="nds-chip-labelItem">
+            {isLabelTruncated ? (
+              // A clickable Chip is already focusable, so its tooltip doesn't
+              // add a second tab stop.
+              <Tooltip
+                text={label}
+                wrapperDisplay="block"
+                focusable={!isButton}
+              >
+                {chipLabel}
+              </Tooltip>
+            ) : (
+              chipLabel
+            )}
           </Row.Item>
         )}
         {count && (

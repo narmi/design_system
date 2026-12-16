@@ -131,11 +131,6 @@ const longLabel =
   "A very long label that keeps going well past the width of its container";
 export const LabelTruncation = () => (
   <>
-    <p>
-      Long labels truncate with an ellipsis at 60 characters wide, or sooner
-      when the Chip&apos;s container is narrower. Hover or focus a truncated
-      label to see it in full.
-    </p>
     <div className="margin--bottom">
       <Chip kind="info" label={`${longLabel} and past the 60ch limit`} />
     </div>
@@ -150,6 +145,33 @@ export const LabelTruncation = () => (
     </div>
   </>
 );
+LabelTruncation.parameters = {
+  docs: {
+    description: {
+      story:
+        "Long labels truncate with an ellipsis at 60 characters wide, or sooner when the Chip's container is narrower.",
+    },
+  },
+};
+
+export const TooltipWhenTruncated = () => (
+  <>
+    <div className="margin--bottom" style={{ width: "160px" }}>
+      <Chip kind="info" label={longLabel} hasTooltipWhenTruncated />
+    </div>
+    <div style={{ width: "160px" }}>
+      <Chip kind="info" label="Short label" hasTooltipWhenTruncated />
+    </div>
+  </>
+);
+TooltipWhenTruncated.parameters = {
+  docs: {
+    description: {
+      story:
+        "With `hasTooltipWhenTruncated`, a truncated label shows in full in a Tooltip on hover or keyboard focus. Labels that fit don't get a tooltip.",
+    },
+  },
+};
 
 export default {
   title: "Components/Chip",

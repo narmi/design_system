@@ -45,6 +45,11 @@ export interface ChipProps {
    * some Chips (e.g. surfacing an error message) carry content a user may want to copy.
    */
   isLabelSelectable?: boolean;
+  /**
+   * When `true`, a label that is truncated to fit shows in full in a `Tooltip`
+   * on hover or keyboard focus. Labels that fit don't get a tooltip.
+   */
+  hasTooltipWhenTruncated?: boolean;
 }
 
 /**
@@ -70,7 +75,7 @@ const useIsTruncated = (element: HTMLElement | null, text: string) => {
 /**
  * Component for rendering status, filters, selection, and more.
  * A `Chip` may contain between 0 and 1 click targets - never more.
- * When a long label is truncated, the full label shows in a `Tooltip`.
+ * Long labels truncate to fit; see `hasTooltipWhenTruncated` to show them in full.
  *
  * Supersedes `Tag`.
  */
@@ -86,9 +91,13 @@ const Chip = ({
   radiusSize = "m",
   isLabelVisible = true,
   isLabelSelectable = false,
+  hasTooltipWhenTruncated = false,
 }: ChipProps) => {
   const [labelElement, setLabelElement] = useState<HTMLDivElement | null>(null);
-  const isLabelTruncated = useIsTruncated(labelElement, label);
+  const isLabelTruncated = useIsTruncated(
+    hasTooltipWhenTruncated ? labelElement : null,
+    label,
+  );
   const isButton = typeof onClick === "function";
   const isDismissable = !isButton && typeof onDismiss === "function";
   const countKind = kind === "primary" || kind === "secondary" ? "theme" : kind;
@@ -136,7 +145,7 @@ const Chip = ({
         )}
         {isLabelVisible && (
           <Row.Item shrink className="nds-chip-labelItem">
-            {isLabelTruncated ? (
+            {hasTooltipWhenTruncated && isLabelTruncated ? (
               // A clickable Chip is already focusable, so its tooltip doesn't
               // add a second tab stop.
               <Tooltip

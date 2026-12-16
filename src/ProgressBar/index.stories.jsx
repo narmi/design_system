@@ -143,7 +143,10 @@ export const StartsFromInitialPercentComplete = {
       expect(fill).not.toBe(fillsBefore[i]);
 
       const transition = mountTransition(fill);
-      if (from === to) {
+      if (
+        from === to ||
+        window.matchMedia("(prefers-reduced-motion: reduce)").matches
+      ) {
         expect(transition).toBeUndefined();
       } else {
         // rewind to the first frame: the bar starts at initialPercentComplete

@@ -26,9 +26,6 @@
   }
 }
 
-// A full-width bar slid left by the incomplete amount.
-// `transform` percentages resolve against the fill's own width,
-// which is the track width.
 .nds-progressbar-fill {
   position: absolute;
   inset: 0;

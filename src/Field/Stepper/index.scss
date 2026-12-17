@@ -1,0 +1,70 @@
+// Places the label area relative to the control
+.nds-field-stepper-layout {
+  display: grid;
+  align-items: center;
+  gap: var(--space-default);
+
+  &--top {
+    grid-template:
+      "label" auto
+      "control" auto
+      / 1fr;
+
+    /*
+    .nds-field-stepper-label {
+      margin-block-end: rem(6px);
+    }
+      */
+  }
+
+  &--start {
+    grid-template: "label control" / 1fr min-content;
+  }
+
+  &--end {
+    grid-template: "control label" / min-content 1fr;
+  }
+}
+
+.nds-field-stepper-label {
+  grid-area: label;
+}
+
+.nds-field-stepper-box {
+  grid-area: control;
+
+  // no matter where the stepper box is placed within the grid layout,
+  // it will "pack" itself to the start (left) of its grid cell.
+  justify-self: start;
+
+  grid-template:
+    "decrement value increment"
+    / min-content max-content min-content;
+  align-items: center;
+  gap: var(--space-xxs);
+
+  .nds-field-stepper-decrement {
+    grid-area: decrement;
+  }
+
+  .nds-field-stepper-increment {
+    grid-area: increment;
+  }
+
+  input {
+    grid-area: value;
+    field-sizing: content;
+    width: auto;
+    min-width: 2ch;
+    max-width: 8ch;
+    background: transparent;
+    text-align: center;
+
+    // hide the native user agent spinner controls
+    appearance: textfield;
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+      appearance: none;
+    }
+  }
+}

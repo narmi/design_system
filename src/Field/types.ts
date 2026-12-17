@@ -17,6 +17,11 @@ export interface FieldBaseProps {
 export interface FieldVariantProps {
   /**
    * Visual variant of the field.
+   * By default, all fields render with a border.
+   *
+   * The "borderless" variant may be used on a darker backgrounds where
+   * the field's white background provides the shape of the input.
+   *
    * @default "default"
    */
   kind?: "default" | "borderless";

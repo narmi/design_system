@@ -43,6 +43,16 @@
   }
 }
 
+// Borderless: no border at rest. Hover, focus, an open dropdown and errors
+// still draw theirs, and the disabled background below still applies.
+.nds-field--borderless .nds-field-input-box {
+  background: var(--bgColor-white);
+
+  &:not(:hover, :focus-within, .nds-field-faux-input--active) {
+    border-color: transparent;
+  }
+}
+
 .nds-field--hasError .nds-field-input-box {
   border-color: var(--color-errorDark) !important;
 }

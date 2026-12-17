@@ -37,12 +37,14 @@ Overview.parameters = {
 };
 
 /**
- * `kind` sets the visual variant of the field. The `"borderless"` kind has no styles of its own yet.
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no border
+ * until it is hovered, focused or has an error.
  */
 export const Kinds = () => {
   const [value, setValue] = useState("");
   return (
-    <div>
+    // On a grey surface, so the borderless field's white box is visible
+    <div className="bgColor--smokeGrey padding--all--l rounded--all">
       <div className="margin--bottom--l">
         <FieldDate
           id="date-kind-default"

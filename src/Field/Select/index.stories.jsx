@@ -37,6 +37,51 @@ Overview.args = {
 };
 
 /**
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no border
+ * until it is hovered, focused or has an error.
+ */
+export const Kinds = () => {
+  const [value, setValue] = useState("");
+  return (
+    // On a grey surface, so the borderless field's white box is visible
+    <div className="bgColor--smokeGrey padding--all--l rounded--all">
+      <div className="margin--bottom--l">
+        <FieldSelect
+          id="select-kind-default"
+          label="Default"
+          kind="default"
+          placeholder="Select a country"
+          value={value}
+          onChange={setValue}
+        >
+          {COUNTRIES.map(({ value, label }) => (
+            <FieldSelect.Item key={value} value={value}>
+              {label}
+            </FieldSelect.Item>
+          ))}
+        </FieldSelect>
+      </div>
+      <div className="margin--bottom--l">
+        <FieldSelect
+          id="select-kind-borderless"
+          label="Borderless"
+          kind="borderless"
+          placeholder="Select a country"
+          value={value}
+          onChange={setValue}
+        >
+          {COUNTRIES.map(({ value, label }) => (
+            <FieldSelect.Item key={value} value={value}>
+              {label}
+            </FieldSelect.Item>
+          ))}
+        </FieldSelect>
+      </div>
+    </div>
+  );
+};
+
+/**
  * Interaction test that opens the Field.Select so Chromatic can snapshot
  * the dropdown. Options render in a dropdown layer, queried via `screen`.
  */

@@ -39,6 +39,7 @@ export const FieldText = forwardRef<HTMLInputElement, FieldTextProps>(
       value,
       onChange,
       mask,
+      kind = "default",
       errors = [],
       isDisabled = false,
       startIcon,
@@ -65,6 +66,7 @@ export const FieldText = forwardRef<HTMLInputElement, FieldTextProps>(
       <div
         className={cc([
           "nds-field",
+          `nds-field--${kind}`,
           {
             "nds-field--isDisabled": isDisabled,
             "nds-field--hasError": errors.length > 0,

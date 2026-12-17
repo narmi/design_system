@@ -43,6 +43,16 @@
   }
 }
 
+.nds-field--borderless .nds-field-input-box {
+  background: var(--bgColor-white);
+
+  // no border for blurred inputs
+  // keep the border for interaction to indicate active focus
+  &:not(:hover, :focus-within, .nds-field-faux-input--active) {
+    border-color: transparent;
+  }
+}
+
 .nds-field--hasError .nds-field-input-box {
   border-color: var(--color-errorDark) !important;
 }

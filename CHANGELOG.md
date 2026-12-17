@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.43.0](https://github.com/narmi/design_system/compare/v6.42.0...v6.43.0) (2026-12-17)
+
+### feat
+
+* **ProgressBar:** add initialPercentComplete so a remounted bar continues from its last position ([8cb5773](https://github.com/narmi/design_system/commit/8cb577388f1c0d0ece472a45a5009b0ec213b10f))
+
 ## [6.42.0](https://github.com/narmi/design_system/compare/v6.41.0...v6.42.0) (2026-12-17)
 
 ### feat

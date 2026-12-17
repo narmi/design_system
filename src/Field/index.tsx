@@ -3,6 +3,7 @@ import { FieldSelect } from "./Select/index";
 import { FieldCombobox } from "./Combobox/index";
 import { FieldUpload } from "./Upload/index";
 import { FieldDate } from "./Date/index";
+import { FieldStepper } from "./Stepper/index";
 import { FIELD_MASKS } from "./masks";
 
 /**
@@ -22,6 +23,9 @@ import { FIELD_MASKS } from "./masks";
  * // Date picker (YYYY-MM-DD values)
  * <Field.Date label="Start date" value={date} onChange={setDate} minDate="2026-01-01" />
  *
+ * // Number input with increment and decrement
+ * <Field.Stepper label="Quantity" value={quantity} onChange={setQuantity} min={0} />
+ *
  * // Searchable dropdown
  * <Field.Combobox label="State" value={state} onChange={setState}>
  *   <Field.Combobox.Item value="AL">Alabama</Field.Combobox.Item>
@@ -36,6 +40,7 @@ const Field = {
   Combobox: FieldCombobox,
   Upload: FieldUpload,
   Date: FieldDate,
+  Stepper: FieldStepper,
   MASKS: FIELD_MASKS,
 };
 

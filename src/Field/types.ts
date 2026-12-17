@@ -11,8 +11,8 @@ export interface FieldBaseProps {
 }
 
 /**
- * Visual variant props shared by the input-like Fields (Text, Select,
- * Combobox, Date). Field.Upload is not input-like and has its own `kind`.
+ * Visual variant props shared by every Field subcomponent. Field.Upload
+ * omits `kind` and defines its own.
  */
 export interface FieldVariantProps {
   /**

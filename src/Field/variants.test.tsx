@@ -5,8 +5,8 @@ import Field from "./index";
 import type { FieldVariantProps } from "./types";
 
 /**
- * `kind` and `size` are shared by every input-like Field, so their plumbing
- * to the root element's modifier classes is covered here in one place.
+ * `kind` and `size` are shared across Fields, so their plumbing to the root
+ * element's modifier classes is covered here in one place.
  */
 describe("Field variants", () => {
   const fields: [string, (props: FieldVariantProps) => React.ReactElement][] = [
@@ -56,6 +56,29 @@ describe("Field variants", () => {
 
       expect(root).toHaveClass("nds-field--borderless", "nds-field--s");
       expect(root).not.toHaveClass("nds-field--default", "nds-field--m");
+    });
+  });
+
+  // Field.Upload defines its own `kind`, so it only shares `size`
+  describe("Field.Upload", () => {
+    const renderUpload = (props: Pick<FieldVariantProps, "size">) => (
+      <Field.Upload
+        label="Label"
+        files={[]}
+        onFilesChange={() => {}}
+        {...props}
+      />
+    );
+
+    it("defaults to the m size", () => {
+      expect(getRoot(renderUpload({}))).toHaveClass("nds-field--m");
+    });
+
+    it("sets the size class on the root", () => {
+      const root = getRoot(renderUpload({ size: "s" }));
+
+      expect(root).toHaveClass("nds-field--s");
+      expect(root).not.toHaveClass("nds-field--m");
     });
   });
 });

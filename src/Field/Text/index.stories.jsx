@@ -32,6 +32,68 @@ Overview.args = {
 };
 
 /**
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no styles of its own yet.
+ */
+export const Kinds = () => {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <div className="margin--bottom--l">
+        <FieldText
+          id="text-kind-default"
+          label="Default"
+          kind="default"
+          placeholder="Enter text"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+      <div className="margin--bottom--l">
+        <FieldText
+          id="text-kind-borderless"
+          label="Borderless"
+          kind="borderless"
+          placeholder="Enter text"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
+ * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
+ */
+export const Sizes = () => {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <div className="margin--bottom--l">
+        <FieldText
+          id="text-size-m"
+          label="Medium"
+          size="m"
+          placeholder="Enter text"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+      <div className="margin--bottom--l">
+        <FieldText
+          id="text-size-s"
+          label="Small"
+          size="s"
+          placeholder="Enter text"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    </div>
+  );
+};
+
+/**
  * Interaction test verifying that typing updates the field value.
  */
 export const TypesValue = {

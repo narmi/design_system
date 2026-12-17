@@ -42,6 +42,92 @@ Overview.args = {
 };
 
 /**
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no styles of its own yet.
+ */
+export const Kinds = () => {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-kind-default"
+          label="Default"
+          kind="default"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-kind-borderless"
+          label="Borderless"
+          kind="borderless"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
+ */
+export const Sizes = () => {
+  const [value, setValue] = useState("");
+  return (
+    <div>
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-size-m"
+          label="Medium"
+          size="m"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-size-s"
+          label="Small"
+          size="s"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+    </div>
+  );
+};
+
+/**
  * Interaction test that types into the Field.Combobox so Chromatic can
  * snapshot the filtered dropdown. Options render in a dropdown layer,
  * queried via `screen`.

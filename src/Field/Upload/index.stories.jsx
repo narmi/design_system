@@ -67,6 +67,38 @@ export const Kinds = () => {
     </div>
   );
 };
+
+/**
+ * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
+ */
+export const Sizes = () => {
+  const [files, setFiles] = useState([]);
+  return (
+    <div>
+      <div className="margin--bottom--l">
+        <FieldUpload
+          id="upload-size-m"
+          label="Medium"
+          size="m"
+          labelAcceptHint="PDF file"
+          files={files}
+          onFilesChange={setFiles}
+        />
+      </div>
+      <div className="margin--bottom--l">
+        <FieldUpload
+          id="upload-size-s"
+          label="Small"
+          size="s"
+          labelAcceptHint="PDF file"
+          files={files}
+          onFilesChange={setFiles}
+        />
+      </div>
+    </div>
+  );
+};
+
 export const SingleVsMultiple = () => {
   const [single, setSingle] = useState(MOCK_FILES.slice(0, 1));
   const [many, setMany] = useState(MOCK_FILES);

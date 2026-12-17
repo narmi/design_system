@@ -8,10 +8,10 @@ import { FieldErrors } from "../Errors/index";
 import Row from "../../Row";
 import FieldSelectItem from "./SelectItem";
 
-import type { FieldBaseProps } from "../types";
+import type { FieldBaseProps, FieldVariantProps } from "../types";
 import type { FieldSelectItemProps } from "./SelectItem";
 
-export interface FieldSelectProps extends FieldBaseProps {
+export interface FieldSelectProps extends FieldBaseProps, FieldVariantProps {
   /** Currently selected value (controlled) */
   value: string;
   /** Called with the new value when selection changes */
@@ -40,6 +40,8 @@ export const FieldSelect = ({
   value,
   onChange,
   placeholder,
+  kind = "default",
+  size = "m",
   errors = [],
   isDisabled = false,
   renderHelperText,
@@ -91,6 +93,8 @@ export const FieldSelect = ({
     <div
       className={cc([
         "nds-field",
+        `nds-field--${kind}`,
+        `nds-field--${size}`,
         {
           "nds-field--isDisabled": isDisabled,
           "nds-field--hasError": errors.length > 0,

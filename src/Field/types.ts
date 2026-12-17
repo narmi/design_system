@@ -10,6 +10,23 @@ export interface FieldBaseProps {
   renderHelperText?: () => ReactNode;
 }
 
+/**
+ * Visual variant props shared by the input-like Fields (Text, Select,
+ * Combobox, Date). Field.Upload is not input-like and has its own `kind`.
+ */
+export interface FieldVariantProps {
+  /**
+   * Visual variant of the field.
+   * @default "default"
+   */
+  kind?: "default" | "borderless";
+  /**
+   * Size variant of the field.
+   * @default "m"
+   */
+  size?: "s" | "m";
+}
+
 /** Decoration props used by input-like Fields (currently only Field.Text). */
 export interface FieldDecorationProps {
   startIcon?: IconName | null;
@@ -23,4 +40,5 @@ export interface FieldDecorationProps {
  * Full Field props surface. Kept as an alias for back-compat with any
  * external consumers that import `FieldProps`.
  */
-export interface FieldProps extends FieldBaseProps, FieldDecorationProps {}
+export interface FieldProps
+  extends FieldBaseProps, FieldVariantProps, FieldDecorationProps {}

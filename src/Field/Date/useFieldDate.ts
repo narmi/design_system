@@ -16,11 +16,13 @@ import {
 
 import type { DayPickerProps } from "react-day-picker";
 import type { DateConstraints } from "./dateUtils";
+import type { FieldVariantProps } from "../types";
 
 /** Primary pointer only, so a touchscreen laptop keeps the custom calendar */
 export const TOUCH_DEVICE_QUERY = "(pointer: coarse)";
 
-export interface UseFieldDateOptions extends DateConstraints {
+export interface UseFieldDateOptions
+  extends DateConstraints, FieldVariantProps {
   id?: string;
   label: string;
   /** `YYYY-MM-DD`, or `""` when no valid date is set */
@@ -68,6 +70,8 @@ export const useFieldDate = ({
   minDate,
   maxDate,
   isDateUnavailable,
+  kind = "default",
+  size = "m",
   errors = [],
   isDisabled = false,
   isPortalled = false,
@@ -151,6 +155,8 @@ export const useFieldDate = ({
     className: cc([
       "nds-field",
       "nds-field-date",
+      `nds-field--${kind}`,
+      `nds-field--${size}`,
       {
         "nds-field--isDisabled": isDisabled,
         "nds-field--hasError": hasError,

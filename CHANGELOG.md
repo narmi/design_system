@@ -3,6 +3,18 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.42.0](https://github.com/narmi/design_system/compare/v6.41.0...v6.42.0) (2026-12-17)
+
+### feat
+
+* **Field:** add kind and size props ([97fee3b](https://github.com/narmi/design_system/commit/97fee3b09121b3d4f1a6926d3c8713ac7beb096b))
+* **Field.Upload:** add size prop, and Kinds and Sizes stories for every Field ([6d85c31](https://github.com/narmi/design_system/commit/6d85c31d240ae0145c21c0074532a2a3deedc77c))
+* **Field:** style the borderless kind ([c709e79](https://github.com/narmi/design_system/commit/c709e799d5a05192ffc7928d28f75c9bc1e2a6c2))
+
+### refactor
+
+* **Field:** remove the size prop ([022c7d3](https://github.com/narmi/design_system/commit/022c7d34a9ba981b5bced9fe14622503aa800c4c))
+
 ## [6.41.0](https://github.com/narmi/design_system/compare/v6.40.0...v6.41.0) (2026-12-16)
 
 ### feat

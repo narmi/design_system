@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.44.0](https://github.com/narmi/design_system/compare/v6.43.0...v6.44.0) (2026-12-17)
+
+### feat
+
+* add Field.Stepper component ([dd43f85](https://github.com/narmi/design_system/commit/dd43f85909bcc27bb459af220be2d01a375f3817))
+* **Field.Stepper:** add kind prop ([ffcdac2](https://github.com/narmi/design_system/commit/ffcdac268f6b29905d134dc0b3c9606122ffa54c))
+
 ## [6.43.0](https://github.com/narmi/design_system/compare/v6.42.0...v6.43.0) (2026-12-17)
 
 ### feat

@@ -20,8 +20,6 @@ export interface FieldTextProps
       | "disabled"
       | "aria-invalid"
       | "aria-describedby"
-      // Replaced by the Field `size` variant
-      | "size"
     >,
     FieldProps {
   value: string;
@@ -42,7 +40,6 @@ export const FieldText = forwardRef<HTMLInputElement, FieldTextProps>(
       onChange,
       mask,
       kind = "default",
-      size = "m",
       errors = [],
       isDisabled = false,
       startIcon,
@@ -70,7 +67,6 @@ export const FieldText = forwardRef<HTMLInputElement, FieldTextProps>(
         className={cc([
           "nds-field",
           `nds-field--${kind}`,
-          `nds-field--${size}`,
           {
             "nds-field--isDisabled": isDisabled,
             "nds-field--hasError": errors.length > 0,

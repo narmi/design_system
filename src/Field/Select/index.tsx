@@ -41,7 +41,6 @@ export const FieldSelect = ({
   onChange,
   placeholder,
   kind = "default",
-  size = "m",
   errors = [],
   isDisabled = false,
   renderHelperText,
@@ -94,7 +93,6 @@ export const FieldSelect = ({
       className={cc([
         "nds-field",
         `nds-field--${kind}`,
-        `nds-field--${size}`,
         {
           "nds-field--isDisabled": isDisabled,
           "nds-field--hasError": errors.length > 0,

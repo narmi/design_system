@@ -63,37 +63,6 @@ export const Kinds = () => {
 };
 
 /**
- * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
- */
-export const Sizes = () => {
-  const [value, setValue] = useState("");
-  return (
-    <div>
-      <div className="margin--bottom--l">
-        <FieldText
-          id="text-size-m"
-          label="Medium"
-          size="m"
-          placeholder="Enter text"
-          value={value}
-          onChange={setValue}
-        />
-      </div>
-      <div className="margin--bottom--l">
-        <FieldText
-          id="text-size-s"
-          label="Small"
-          size="s"
-          placeholder="Enter text"
-          value={value}
-          onChange={setValue}
-        />
-      </div>
-    </div>
-  );
-};
-
-/**
  * Interaction test verifying that typing updates the field value.
  */
 export const TypesValue = {

@@ -71,7 +71,6 @@ export const useFieldDate = ({
   maxDate,
   isDateUnavailable,
   kind = "default",
-  size = "m",
   errors = [],
   isDisabled = false,
   isPortalled = false,
@@ -156,7 +155,6 @@ export const useFieldDate = ({
       "nds-field",
       "nds-field-date",
       `nds-field--${kind}`,
-      `nds-field--${size}`,
       {
         "nds-field--isDisabled": isDisabled,
         "nds-field--hasError": hasError,

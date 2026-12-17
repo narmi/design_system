@@ -66,7 +66,6 @@ export const FieldCombobox = ({
   placeholder,
   startIcon,
   kind = "default",
-  size = "m",
   errors = [],
   isDisabled = false,
   renderHelperText,
@@ -259,7 +258,6 @@ export const FieldCombobox = ({
       className={cc([
         "nds-field",
         `nds-field--${kind}`,
-        `nds-field--${size}`,
         {
           "nds-field--isDisabled": isDisabled,
           "nds-field--hasError": errors.length > 0,

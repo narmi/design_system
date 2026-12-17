@@ -9,7 +9,7 @@ import Row from "../../Row";
 import IconButton from "../../IconButton";
 import ProgressBar from "../../ProgressBar";
 
-import type { FieldBaseProps, FieldVariantProps } from "../types";
+import type { FieldBaseProps } from "../types";
 
 /**
  * Upload lifecycle, owned by the parent.
@@ -19,8 +19,7 @@ import type { FieldBaseProps, FieldVariantProps } from "../types";
  */
 export type FieldUploadState = "idle" | "uploading" | "success";
 
-export interface FieldUploadProps
-  extends FieldBaseProps, Omit<FieldVariantProps, "kind"> {
+export interface FieldUploadProps extends FieldBaseProps {
   /** Size of the drop zone: `"default"` (larger) or `"compact"`. */
   kind?: "default" | "compact";
   /** Currently selected files. `Field.Upload` is a controlled component. */
@@ -185,7 +184,6 @@ export const FieldUpload = forwardRef<HTMLInputElement, FieldUploadProps>(
       label,
       id,
       kind = "default",
-      size = "m",
       files,
       onFilesChange,
       accept,
@@ -241,7 +239,6 @@ export const FieldUpload = forwardRef<HTMLInputElement, FieldUploadProps>(
           "nds-field",
           "nds-field-upload",
           `nds-field-upload--${kind}`,
-          `nds-field--${size}`,
           {
             "nds-field--isDisabled": isDisabled,
             "nds-field--hasError": errors.length > 0,

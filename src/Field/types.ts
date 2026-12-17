@@ -11,8 +11,8 @@ export interface FieldBaseProps {
 }
 
 /**
- * Visual variant props shared by every Field subcomponent. Field.Upload
- * omits `kind` and defines its own.
+ * Visual variant props shared by the input-like Fields (Text, Select,
+ * Combobox, Date). Field.Upload defines its own `kind`.
  */
 export interface FieldVariantProps {
   /**
@@ -20,11 +20,6 @@ export interface FieldVariantProps {
    * @default "default"
    */
   kind?: "default" | "borderless";
-  /**
-   * Size variant of the field.
-   * @default "m"
-   */
-  size?: "s" | "m";
 }
 
 /** Decoration props used by input-like Fields (currently only Field.Text). */

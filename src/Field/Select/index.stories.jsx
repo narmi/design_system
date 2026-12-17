@@ -80,49 +80,6 @@ export const Kinds = () => {
 };
 
 /**
- * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
- */
-export const Sizes = () => {
-  const [value, setValue] = useState("");
-  return (
-    <div>
-      <div className="margin--bottom--l">
-        <FieldSelect
-          id="select-size-m"
-          label="Medium"
-          size="m"
-          placeholder="Select a country"
-          value={value}
-          onChange={setValue}
-        >
-          {COUNTRIES.map(({ value, label }) => (
-            <FieldSelect.Item key={value} value={value}>
-              {label}
-            </FieldSelect.Item>
-          ))}
-        </FieldSelect>
-      </div>
-      <div className="margin--bottom--l">
-        <FieldSelect
-          id="select-size-s"
-          label="Small"
-          size="s"
-          placeholder="Select a country"
-          value={value}
-          onChange={setValue}
-        >
-          {COUNTRIES.map(({ value, label }) => (
-            <FieldSelect.Item key={value} value={value}>
-              {label}
-            </FieldSelect.Item>
-          ))}
-        </FieldSelect>
-      </div>
-    </div>
-  );
-};
-
-/**
  * Interaction test that opens the Field.Select so Chromatic can snapshot
  * the dropdown. Options render in a dropdown layer, queried via `screen`.
  */

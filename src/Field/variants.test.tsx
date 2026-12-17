@@ -5,8 +5,8 @@ import Field from "./index";
 import type { FieldVariantProps } from "./types";
 
 /**
- * `kind` and `size` are shared across Fields, so their plumbing to the root
- * element's modifier classes is covered here in one place.
+ * `kind` is shared by every input-like Field, so its plumbing to the root
+ * element's modifier class is covered here in one place.
  */
 describe("Field variants", () => {
   const fields: [string, (props: FieldVariantProps) => React.ReactElement][] = [
@@ -44,41 +44,18 @@ describe("Field variants", () => {
     render(element).container.querySelector(".nds-field") as HTMLElement;
 
   describe.each(fields)("%s", (_name, renderField) => {
-    it("defaults to the default kind and m size", () => {
+    it("defaults to the default kind", () => {
       const root = getRoot(renderField({}));
 
-      expect(root).toHaveClass("nds-field--default", "nds-field--m");
-      expect(root).not.toHaveClass("nds-field--borderless", "nds-field--s");
+      expect(root).toHaveClass("nds-field--default");
+      expect(root).not.toHaveClass("nds-field--borderless");
     });
 
-    it("sets the kind and size classes on the root", () => {
-      const root = getRoot(renderField({ kind: "borderless", size: "s" }));
+    it("sets the kind class on the root", () => {
+      const root = getRoot(renderField({ kind: "borderless" }));
 
-      expect(root).toHaveClass("nds-field--borderless", "nds-field--s");
-      expect(root).not.toHaveClass("nds-field--default", "nds-field--m");
-    });
-  });
-
-  // Field.Upload defines its own `kind`, so it only shares `size`
-  describe("Field.Upload", () => {
-    const renderUpload = (props: Pick<FieldVariantProps, "size">) => (
-      <Field.Upload
-        label="Label"
-        files={[]}
-        onFilesChange={() => {}}
-        {...props}
-      />
-    );
-
-    it("defaults to the m size", () => {
-      expect(getRoot(renderUpload({}))).toHaveClass("nds-field--m");
-    });
-
-    it("sets the size class on the root", () => {
-      const root = getRoot(renderUpload({ size: "s" }));
-
-      expect(root).toHaveClass("nds-field--s");
-      expect(root).not.toHaveClass("nds-field--m");
+      expect(root).toHaveClass("nds-field--borderless");
+      expect(root).not.toHaveClass("nds-field--default");
     });
   });
 });

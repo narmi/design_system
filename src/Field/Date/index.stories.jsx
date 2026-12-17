@@ -65,35 +65,6 @@ export const Kinds = () => {
   );
 };
 
-/**
- * `size` sets the size variant of the field. The `"s"` size has no styles of its own yet.
- */
-export const Sizes = () => {
-  const [value, setValue] = useState("");
-  return (
-    <div>
-      <div className="margin--bottom--l">
-        <FieldDate
-          id="date-size-m"
-          label="Medium"
-          size="m"
-          value={value}
-          onChange={setValue}
-        />
-      </div>
-      <div className="margin--bottom--l">
-        <FieldDate
-          id="date-size-s"
-          label="Small"
-          size="s"
-          value={value}
-          onChange={setValue}
-        />
-      </div>
-    </div>
-  );
-};
-
 export const WithValue = Template.bind({});
 WithValue.args = {
   id: "with-value",

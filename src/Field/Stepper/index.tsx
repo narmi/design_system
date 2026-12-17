@@ -4,11 +4,12 @@ import { useField } from "../useField";
 import { useMergeRefs } from "../../hooks/util/useMergeRefs";
 import { FieldErrors } from "../Errors/index";
 
-import type { FieldBaseProps } from "../types";
+import type { FieldBaseProps, FieldVariantProps } from "../types";
 
 export interface FieldStepperProps
   extends
     Omit<FieldBaseProps, "renderHelperText">,
+    FieldVariantProps,
     Pick<React.InputHTMLAttributes<HTMLInputElement>, "name" | "onBlur"> {
   /** Current number, or `null` when the input is empty (controlled) */
   value: number | null;
@@ -58,6 +59,7 @@ export const FieldStepper = forwardRef<HTMLInputElement, FieldStepperProps>(
       step,
       labelPosition = "top",
       showLabel = true,
+      kind = "default",
       errors = [],
       isDisabled = false,
       name,
@@ -95,6 +97,7 @@ export const FieldStepper = forwardRef<HTMLInputElement, FieldStepperProps>(
       <div
         className={cc([
           "nds-field",
+          `nds-field--${kind}`,
           {
             "nds-field--isDisabled": isDisabled,
             "nds-field--hasError": hasError,

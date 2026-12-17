@@ -25,6 +25,37 @@ Overview.args = {
   value: 1,
 };
 
+/**
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no border
+ * until it is hovered, focused or has an error.
+ */
+export const Kinds = () => {
+  const [value, setValue] = useState(1);
+  return (
+    // On a grey surface, so the borderless field's white box is visible
+    <div className="bgColor--smokeGrey padding--all--l rounded--all">
+      <div className="margin--bottom--l">
+        <FieldStepper
+          id="stepper-kind-default"
+          label="Default"
+          kind="default"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+      <div className="margin--bottom--l">
+        <FieldStepper
+          id="stepper-kind-borderless"
+          label="Borderless"
+          kind="borderless"
+          value={value}
+          onChange={setValue}
+        />
+      </div>
+    </div>
+  );
+};
+
 export const WithMinAndMax = Template.bind({});
 WithMinAndMax.args = {
   id: "with-min-and-max",

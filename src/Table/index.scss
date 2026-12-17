@@ -1,8 +1,4 @@
 .nds-table {
-  // The header row is transparent, so a pinned header cell is painted with
-  // the color of the surface behind the table to cover the header cells that
-  // scroll beneath it. Set `--nds-table-surface-bgColor` on the table or any
-  // ancestor when the table is not on a white surface.
   --pinned-header-bgColor: var(
     --nds-table-surface-bgColor,
     var(--bgColor-white)

@@ -78,8 +78,8 @@ export const globalTypes = {
           toolbar: {
             title: "Color Mode",
             items: [
-              { value: "system", title: "Color mode: System" },
               { value: "light", title: "Color mode: Light" },
+              { value: "system", title: "Color mode: System" },
               { value: "dark", title: "Color mode: Dark" },
             ],
             dynamicTitle: true,
@@ -117,7 +117,9 @@ export const globalTypes = {
 };
 
 export const initialGlobals = {
-  colorMode: hasColorModeSelector ? "system" : "light",
+  // Always start in light, including when the selector is offered; dark and
+  // system are opt-in from the toolbar.
+  colorMode: "light",
   contrast: "system",
   colorVision: "none",
 };

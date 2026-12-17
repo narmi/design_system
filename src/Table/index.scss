@@ -1,4 +1,8 @@
 .nds-table {
+  --pinned-header-bgColor: var(
+    --nds-table-surface-bgColor,
+    var(--bgColor-white)
+  );
   --pinned-column-border: oklch(0% 0 0 / 0.06);
   --pinned-shadow-distance: 16px;
   --animation-duration: 400ms;
@@ -156,6 +160,11 @@
     > :is(.nds-table-cell, .nds-table-cell-wrapper):first-child {
     background-color: var(--bgColor-white);
   }
+  .nds-table-header
+    .nds-table-row
+    > :is(.nds-table-cell, .nds-table-cell-wrapper):first-child {
+    background-color: var(--pinned-header-bgColor);
+  }
 }
 
 // Pinned end column
@@ -180,6 +189,11 @@
     .nds-table-row
     > :is(.nds-table-cell, .nds-table-cell-wrapper):last-child {
     background-color: var(--bgColor-white);
+  }
+  .nds-table-header
+    .nds-table-row
+    > :is(.nds-table-cell, .nds-table-cell-wrapper):last-child {
+    background-color: var(--pinned-header-bgColor);
   }
 }
 
@@ -231,7 +245,8 @@
   }
 
   // Header cells for the editable table use a semi-transparent color.
-  // When a column is sticky, its header cell needs to be composited with white.
+  // When a column is sticky, its header cell needs to be composited with the
+  // surface color.
   &.nds-table--pinned-start
     .nds-table-row:has([role="columnheader"])
     > :is(.nds-table-cell, .nds-table-cell-wrapper):first-child,
@@ -243,6 +258,9 @@
         rgba(var(--theme-rgb-primary), var(--alpha-5)),
         rgba(var(--theme-rgb-primary), var(--alpha-5))
       ),
-      linear-gradient(var(--bgColor-white), var(--bgColor-white));
+      linear-gradient(
+        var(--pinned-header-bgColor),
+        var(--pinned-header-bgColor)
+      );
   }
 }

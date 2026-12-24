@@ -85,7 +85,7 @@ jobs:
 
       - name: Chromatic
         id: chromatic_step
-        uses: chromaui/action@2b75e3340bcec86b4ae38c6a10f14831114e8137 # 18.14.3
+        uses: chromaui/action@a6d3f08fb757fd5a502e94ef3a5c61453ddf842c # 18.19.0
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true

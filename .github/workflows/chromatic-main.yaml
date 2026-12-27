@@ -37,7 +37,7 @@ jobs:
         run: pnpm run build && pnpm run build-storybook
 
       - name: Auto-accept chromatic snapshots from `main`
-        uses: chromaui/action@2b75e3340bcec86b4ae38c6a10f14831114e8137 # 18.14.3
+        uses: chromaui/action@eebcb78905f6b78acdca530daa021bce5502cb90 # 18.19.1
         with:
           projectToken: ${{ secrets.CHROMATIC_PROJECT_TOKEN }}
           onlyChanged: true

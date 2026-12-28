@@ -200,27 +200,35 @@ export const ValuesAndSearchValue = () => {
 
 /**
  * `Field.Combobox.Action` rows show after the options, even while filtering
- * or when nothing matches. Picking one runs `onSelect` and keeps the selection.
+ * or when nothing matches. The last one stays pinned while the options scroll.
+ * Picking one runs `onSelect` and keeps the selection.
  */
 export const WithAction = () => {
   const [value, setValue] = useState("");
   const [lastAction, setLastAction] = useState("(none)");
   return (
     <FieldCombobox
-      label="Recipient"
+      label="State"
       value={value}
       onChange={setValue}
       renderHelperText={() => <span>Last action: {lastAction}</span>}
     >
-      <FieldCombobox.Item value="acme">Acme Corp</FieldCombobox.Item>
-      <FieldCombobox.Item value="globex">Globex</FieldCombobox.Item>
-      <FieldCombobox.Item value="initech">Initech</FieldCombobox.Item>
+      {options_states.map((state) => (
+        <FieldCombobox.Item key={state} value={state}>
+          {state}
+        </FieldCombobox.Item>
+      ))}
       <FieldCombobox.Action
-        label="Add a new recipient"
-        onSelect={() => setLastAction("Add a new recipient")}
+        label="Add a new state"
+        onSelect={() => setLastAction("Add a new state")}
       />
     </FieldCombobox>
   );
+};
+
+WithAction.parameters = {
+  // An iframe leaves room for the open dropdown on the docs page
+  docs: { story: { inline: false, height: "400px" } },
 };
 
 export const KeepsActionWhenNothingMatches = {
@@ -228,14 +236,46 @@ export const KeepsActionWhenNothingMatches = {
   render: () => <WithAction />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(
-      canvas.getByRole("combobox", { name: /recipient/i }),
+      canvas.getByRole("combobox", { name: /state/i }),
       "zz",
     );
     await waitFor(() =>
-      expect(screen.getByRole("option")).toHaveTextContent(
-        "Add a new recipient",
-      ),
+      expect(screen.getByRole("option")).toHaveTextContent("Add a new state"),
     );
+  },
+};
+
+export const KeepsActionPinnedWhileScrolling = {
+  name: "Interaction: Keeps the action pinned while scrolling",
+  render: () => <WithAction />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: /state/i }));
+    const listbox = await screen.findByRole("listbox");
+    const action = await screen.findByRole("option", {
+      name: "Add a new state",
+    });
+    await expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+
+    const expectPinned = () => {
+      const gap =
+        listbox.getBoundingClientRect().bottom -
+        action.getBoundingClientRect().bottom;
+      expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    };
+    await waitFor(expectPinned);
+
+    for (let i = 0; i < 20; i += 1) {
+      await userEvent.keyboard("{ArrowDown}");
+      const highlighted = screen.getByRole("option", { selected: true });
+      await expect(
+        highlighted.getBoundingClientRect().bottom,
+      ).toBeLessThanOrEqual(action.getBoundingClientRect().top + 1);
+    }
+    await expect(listbox.scrollTop).toBeGreaterThan(0);
+    expectPinned();
+
+    await userEvent.keyboard("{ArrowUp>19/}");
+    await waitFor(() => expect(listbox.scrollTop).toBe(0));
   },
 };
 

@@ -384,31 +384,16 @@ export const WithActions = () => {
   return (
     <>
       <Combobox
-        label="Select Account"
+        label="State"
         inputValue={inputValue}
         onInputChange={(val) => setInputValue(val)}
       >
-        <Combobox.Item
-          value="Primary Checking - 4567"
-          searchValue="Primary Checking - 4567"
-        />
-        <Combobox.Item
-          value="Cheese Fund - 5432"
-          searchValue="Cheese Fund - 5432"
-        />
-        <Combobox.Item
-          value="Primary Savings - 1234"
-          searchValue="Primary Savings - 1234"
-        />
-        <Combobox.Item
-          value="Secondary Checking - 7892"
-          searchValue="Secondary Checking - 7892"
-        />
+        {children}
         <Combobox.Action
           onSelect={() => {
             setIsOpen(true);
           }}
-          label="Do Action"
+          label="Add a new state"
         />
       </Combobox>
       <Drawer isOpen={isOpen} onUserDismiss={() => setIsOpen(false)}>
@@ -416,6 +401,34 @@ export const WithActions = () => {
       </Drawer>
     </>
   );
+};
+
+WithActions.parameters = {
+  // An iframe leaves room for the open dropdown on the docs page
+  docs: { story: { inline: false, height: "400px" } },
+};
+
+export const KeepsActionPinnedWhileScrolling = {
+  name: "Interaction: Keeps the action pinned while scrolling",
+  render: () => <WithActions />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox"));
+    const action = await screen.findByRole("option", {
+      name: "Add a new state",
+    });
+    const layer = action.closest(".nds-combobox-list");
+    await expect(layer.scrollHeight).toBeGreaterThan(layer.clientHeight);
+
+    const expectPinned = () => {
+      const gap =
+        layer.getBoundingClientRect().bottom -
+        action.getBoundingClientRect().bottom;
+      expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    };
+    await waitFor(expectPinned);
+    layer.scrollTop = 200;
+    await waitFor(expectPinned);
+  },
 };
 
 export const ScrollingBehavior = () => {

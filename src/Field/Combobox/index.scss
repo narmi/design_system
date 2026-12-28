@@ -13,3 +13,7 @@
 .nds-field-listbox .nds-field-option--action {
   color: var(--theme-secondary);
 }
+
+.nds-field-listbox .nds-field-option--action:last-child {
+  @extend %nds-dropdown-pinned-action;
+}

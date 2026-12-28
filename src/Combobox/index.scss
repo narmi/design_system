@@ -37,6 +37,11 @@
   color: var(--theme-secondary) !important;
 }
 
+// Direct child only, so an action inside a category scrolls with its category
+.nds-combobox-list > ul > .nds-combobox-action:last-child {
+  @extend %nds-dropdown-pinned-action;
+}
+
 .nds-combobox-category {
   list-style: none;
 

@@ -14,7 +14,6 @@
   color: var(--theme-secondary);
 }
 
-// Keep a trailing action in view while the options scroll behind it
 .nds-field-listbox .nds-field-option--action:last-child {
   @extend %nds-dropdown-pinned-action;
 }

@@ -38,6 +38,12 @@ describe("Field variants", () => {
         <Field.Date label="Label" value="" onChange={() => {}} {...props} />
       ),
     ],
+    [
+      "Field.Stepper",
+      (props) => (
+        <Field.Stepper label="Label" value={1} onChange={() => {}} {...props} />
+      ),
+    ],
   ];
 
   const getRoot = (element: React.ReactElement) =>

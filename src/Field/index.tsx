@@ -1,6 +1,7 @@
 import { FieldText } from "./Text/index";
 import { FieldSelect } from "./Select/index";
 import { FieldCombobox } from "./Combobox/index";
+import { FieldMultiSelect } from "./MultiSelect/index";
 import { FieldUpload } from "./Upload/index";
 import { FieldDate } from "./Date/index";
 import { FieldStepper } from "./Stepper/index";
@@ -32,12 +33,19 @@ import { FIELD_MASKS } from "./masks";
  *   <Field.Combobox.Item value="AK">Alaska</Field.Combobox.Item>
  *   <Field.Combobox.Action label="Add a state" onSelect={openStateForm} />
  * </Field.Combobox>
+ *
+ * // Dropdown that selects several options, shown as tokens
+ * <Field.MultiSelect label="States" value={states} onChange={setStates}>
+ *   <Field.MultiSelect.Item value="AL">Alabama</Field.MultiSelect.Item>
+ *   <Field.MultiSelect.Item value="AK">Alaska</Field.MultiSelect.Item>
+ * </Field.MultiSelect>
  * ```
  */
 const Field = {
   Text: FieldText,
   Select: FieldSelect,
   Combobox: FieldCombobox,
+  MultiSelect: FieldMultiSelect,
   Upload: FieldUpload,
   Date: FieldDate,
   Stepper: FieldStepper,

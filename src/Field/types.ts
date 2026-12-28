@@ -12,7 +12,7 @@ export interface FieldBaseProps {
 
 /**
  * Visual variant props shared by the input-like Fields (Text, Select,
- * Combobox, Date, Stepper). Field.Upload defines its own `kind`.
+ * Combobox, MultiSelect, Date, Stepper). Field.Upload defines its own `kind`.
  */
 export interface FieldVariantProps {
   /**

@@ -1,0 +1,56 @@
+.nds-field-multiselect-box {
+  position: relative; // for the toggle's ::after
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+// Tokens and the toggle wrap together; the box grows with each row
+.nds-field-multiselect-content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: rem(6px) 0;
+}
+
+// The list is kept for screen readers, but its tokens lay out beside the toggle
+.nds-field-multiselect-tokens {
+  display: contents;
+
+  > .nds-fieldToken {
+    // above the toggle's ::after, so tokens take their own clicks
+    position: relative;
+    z-index: 1;
+    max-width: min(100%, rem(300px));
+  }
+}
+
+.nds-field-multiselect-toggle {
+  @extend %nds-field-value;
+  flex: 1;
+  // Takes whatever room the last row has left, and never wraps onto an empty
+  // row of its own. Its ::after keeps the whole box clickable at any width.
+  min-width: 0;
+  min-height: rem(26px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-align: left;
+  color: var(--font-color-secondary); // only ever shows the placeholder
+  cursor: pointer;
+  outline: 0; // the box's border shows focus
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+}
+
+.nds-field-multiselect-clear {
+  position: relative;
+  z-index: 1;
+}

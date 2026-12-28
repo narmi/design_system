@@ -87,7 +87,7 @@
   }
 }
 
-// Dropdown list shared by Field.Select and Field.Combobox
+// Dropdown list shared by Field.Select, Field.Combobox and Field.MultiSelect
 .nds-field-listbox {
   @extend %nds-dropdown-layer;
   background: var(--bgColor-white);
@@ -112,6 +112,7 @@
 @import "FauxInput/index";
 @import "Select/index";
 @import "Combobox/index";
+@import "MultiSelect/index";
 @import "Upload/index";
 @import "Date/index";
 @import "Stepper/index";

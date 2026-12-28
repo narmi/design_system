@@ -33,6 +33,19 @@ describe("Field variants", () => {
       ),
     ],
     [
+      "Field.MultiSelect",
+      (props) => (
+        <Field.MultiSelect
+          label="Label"
+          value={[]}
+          onChange={() => {}}
+          {...props}
+        >
+          <Field.MultiSelect.Item value="a">A</Field.MultiSelect.Item>
+        </Field.MultiSelect>
+      ),
+    ],
+    [
       "Field.Date",
       (props) => (
         <Field.Date label="Label" value="" onChange={() => {}} {...props} />

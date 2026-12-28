@@ -135,6 +135,8 @@ export type { FieldSelectItemProps } from "./Field/Select/SelectItem";
 export type { FieldComboboxProps } from "./Field/Combobox";
 export type { FieldComboboxItemProps } from "./Field/Combobox/ComboboxItem";
 export type { FieldComboboxActionProps } from "./Field/Combobox/ComboboxAction";
+export type { FieldMultiSelectProps } from "./Field/MultiSelect";
+export type { FieldMultiSelectItemProps } from "./Field/MultiSelect/MultiSelectItem";
 export type { FieldUploadProps, FieldUploadState } from "./Field/Upload";
 export type { FieldDateProps } from "./Field/Date";
 export type { FieldStepperProps } from "./Field/Stepper";

@@ -262,7 +262,14 @@ const Table = ({
   );
 
   if (isScrollable) {
-    return <div className="nds-table-scroll-container">{tableEl}</div>;
+    return (
+      // Focusable so keyboard users can scroll the table with the arrow keys
+      // when no cell holds a focusable element.
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
+      <div className="nds-table-scroll-container" tabIndex={0}>
+        {tableEl}
+      </div>
+    );
   }
 
   return tableEl;

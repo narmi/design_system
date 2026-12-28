@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.44.1](https://github.com/narmi/design_system/compare/v6.44.0...v6.44.1) (2026-12-28)
+
+### fix
+
+* **Table:** cover header cells that scroll beneath a pinned column [NDS-3606] ([570c301](https://github.com/narmi/design_system/commit/570c3014f683a3060c6300718e5b4a3153f43c5b))
+* **Table:** make the pinned-column scroll container keyboard focusable [NDS-3606] ([eeb77b3](https://github.com/narmi/design_system/commit/eeb77b3837cffcd0cda52dec0423c89f91e9b5fd))
+
 ## [6.44.0](https://github.com/narmi/design_system/compare/v6.43.0...v6.44.0) (2026-12-17)
 
 ### feat

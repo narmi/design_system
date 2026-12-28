@@ -18,3 +18,8 @@
 .nds-field-listbox .nds-field-option--action:last-child {
   @extend %nds-dropdown-pinned-action;
 }
+
+// Keyboard navigation scrolls options clear of the pinned action
+.nds-field-listbox:has(.nds-field-option--action) .nds-field-option {
+  scroll-margin-bottom: var(--space-xl);
+}

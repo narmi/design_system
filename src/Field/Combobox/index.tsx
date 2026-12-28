@@ -45,27 +45,9 @@ const getItemText = ({ props }: ReactElement<FieldComboboxItemProps>) =>
   props.searchValue ??
   (typeof props.children === "string" ? props.children : props.value);
 
-/**
- * Scrolls the highlighted option into view, above the pinned action.
- * downshift's default counts an option covered by the action as visible.
- */
-const scrollOptionIntoView = (option: HTMLElement, menu: HTMLElement) => {
-  if (!option || !menu) return;
-  const pinnedAction = menu.querySelector<HTMLElement>(
-    ".nds-field-option--action:last-child",
-  );
-  const pinnedHeight =
-    pinnedAction && pinnedAction !== option ? pinnedAction.offsetHeight : 0;
-  const optionBox = option.getBoundingClientRect();
-  const viewTop = menu.getBoundingClientRect().top + menu.clientTop;
-  const viewBottom = viewTop + menu.clientHeight - pinnedHeight;
-
-  if (optionBox.top < viewTop) {
-    menu.scrollTop -= viewTop - optionBox.top;
-  } else if (optionBox.bottom > viewBottom) {
-    menu.scrollTop += optionBox.bottom - viewBottom;
-  }
-};
+/** Native scrolling respects `scroll-margin`, which downshift's default ignores */
+const scrollOptionIntoView = (option?: HTMLElement) =>
+  option?.scrollIntoView?.({ block: "nearest" });
 
 /**
  * Field.Combobox renders a text input that filters a list of options,

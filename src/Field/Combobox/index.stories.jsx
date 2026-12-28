@@ -239,8 +239,7 @@ export const KeepsActionWhenNothingMatches = {
   },
 };
 
-/** The action stays pinned to the bottom of the list while the options scroll. */
-export const WithActionAndManyOptions = () => {
+const ManyOptionsWithAction = () => {
   const [value, setValue] = useState("");
   return (
     <FieldCombobox label="State" value={value} onChange={setValue}>
@@ -256,7 +255,7 @@ export const WithActionAndManyOptions = () => {
 
 export const KeepsActionPinnedWhileScrolling = {
   name: "Interaction: Keeps the action pinned while scrolling",
-  render: () => <WithActionAndManyOptions />,
+  render: () => <ManyOptionsWithAction />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: /state/i }));
     const listbox = await screen.findByRole("listbox");

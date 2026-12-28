@@ -418,17 +418,14 @@ export const WithActions = () => {
   );
 };
 
-/** The action stays pinned to the bottom of the list while the options scroll. */
-export const WithActionAndManyOptions = () => (
-  <Combobox label="State">
-    {children}
-    <Combobox.Action label="Add a new state" onSelect={() => {}} />
-  </Combobox>
-);
-
 export const KeepsActionPinnedWhileScrolling = {
   name: "Interaction: Keeps the action pinned while scrolling",
-  render: () => <WithActionAndManyOptions />,
+  render: () => (
+    <Combobox label="State">
+      {children}
+      <Combobox.Action label="Add a new state" onSelect={() => {}} />
+    </Combobox>
+  ),
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     const action = await screen.findByRole("option", {

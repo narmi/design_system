@@ -1,0 +1,83 @@
+/**
+* TableMultiSelect
+* The `DropdownTrigger kind="table"` variant styles the trigger, and the
+* dropdown list and items share TableSelect's styles.
+* What's here is the summary, and the "Clear all" button in the trigger's end slot.
+*/
+
+.nds-tableField-multiselect {
+  position: relative;
+  display: block;
+}
+
+// [first selected item, truncated] [+N, always in view]
+.nds-tableField-multiselect-summary {
+  display: flex;
+  gap: var(--space-xxs);
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.nds-tableField-multiselect-first {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// Every selected item, for screen readers
+.nds-tableField-multiselect-selected {
+  @extend %a11y-visually-hide;
+}
+
+// With "Clear all" in the end slot: [value] [clear] [chevron]
+.nds-tableField-multiselect .nds-dropdownTrigger--hasSlots {
+  grid-template-columns:
+    [start] 0 [main] minmax(0, 1fr)
+    [end] auto [chevron] var(--font-size-xl);
+
+  > .nds-dropdownTrigger-button {
+    gap: 0;
+  }
+
+  > .nds-dropdownTrigger-slot--end {
+    @extend %tableField-offset;
+    padding: 0 var(--space-xxs);
+  }
+
+  // The slot is not inside the button, so keep the button's hover and focus
+  // look, and its chevron, while the pointer or focus is on "Clear all"
+  &:hover > .nds-dropdownTrigger-button {
+    @extend %tableField-hover;
+  }
+
+  &:focus-within > .nds-dropdownTrigger-button {
+    @extend %tableField-active;
+  }
+
+  &:hover,
+  &:focus-within {
+    .nds-dropdownTrigger-chevron {
+      display: block !important;
+    }
+  }
+}
+
+// Like the chevron, "Clear all" only shows while the field is hovered or
+// focused. It stays in the tab order, and shows when focus reaches it.
+.nds-tableField-multiselect-clear {
+  display: inline-flex;
+  color: var(--font-color-secondary);
+  cursor: pointer;
+  opacity: 0;
+
+  .nds-dropdownTrigger:hover &,
+  .nds-dropdownTrigger:focus-within &,
+  .nds-tableField-multiselect--open & {
+    opacity: 1;
+  }
+
+  &:hover,
+  &:focus-visible {
+    color: var(--theme-primary);
+  }
+}

@@ -60,6 +60,7 @@ import Table from "./Table";
 import TableAutocomplete from "./TableAutocomplete";
 import TableDateInput from "./TableDateInput";
 import TableInput from "./TableInput";
+import TableMultiSelect from "./TableMultiSelect";
 import TableSelect from "./TableSelect";
 import Tabs from "./Tabs";
 import Tag from "./Tag"; // ⚠️ DEPRECATED - Will be removed in a future release. Use `Chip` instead.
@@ -195,6 +196,8 @@ export type {
 export type { TableAutocompleteItemProps } from "./TableAutocomplete/Item";
 export type { TableDateInputProps } from "./TableDateInput";
 export type { TableInputProps } from "./TableInput";
+export type { TableMultiSelectProps } from "./TableMultiSelect";
+export type { TableMultiSelectItemProps } from "./TableMultiSelect/Item";
 export type { TableSelectProps, TableSelectItem } from "./TableSelect";
 export type {
   TextInputProps,
@@ -285,6 +288,7 @@ export {
   TableAutocomplete,
   TableDateInput,
   TableInput,
+  TableMultiSelect,
   TableSelect,
   Tabs,
   Tag,

@@ -27,6 +27,10 @@
 .nds-table-scroll-container {
   overflow-x: auto;
   border-radius: var(--border-radius-default);
+
+  &:focus-visible {
+    outline: revert;
+  }
 }
 
 .nds-table-body,

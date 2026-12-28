@@ -384,31 +384,16 @@ export const WithActions = () => {
   return (
     <>
       <Combobox
-        label="Select Account"
+        label="State"
         inputValue={inputValue}
         onInputChange={(val) => setInputValue(val)}
       >
-        <Combobox.Item
-          value="Primary Checking - 4567"
-          searchValue="Primary Checking - 4567"
-        />
-        <Combobox.Item
-          value="Cheese Fund - 5432"
-          searchValue="Cheese Fund - 5432"
-        />
-        <Combobox.Item
-          value="Primary Savings - 1234"
-          searchValue="Primary Savings - 1234"
-        />
-        <Combobox.Item
-          value="Secondary Checking - 7892"
-          searchValue="Secondary Checking - 7892"
-        />
+        {children}
         <Combobox.Action
           onSelect={() => {
             setIsOpen(true);
           }}
-          label="Do Action"
+          label="Add a new state"
         />
       </Combobox>
       <Drawer isOpen={isOpen} onUserDismiss={() => setIsOpen(false)}>
@@ -420,12 +405,7 @@ export const WithActions = () => {
 
 export const KeepsActionPinnedWhileScrolling = {
   name: "Interaction: Keeps the action pinned while scrolling",
-  render: () => (
-    <Combobox label="State">
-      {children}
-      <Combobox.Action label="Add a new state" onSelect={() => {}} />
-    </Combobox>
-  ),
+  render: () => <WithActions />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox"));
     const action = await screen.findByRole("option", {

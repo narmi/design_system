@@ -200,24 +200,27 @@ export const ValuesAndSearchValue = () => {
 
 /**
  * `Field.Combobox.Action` rows show after the options, even while filtering
- * or when nothing matches. Picking one runs `onSelect` and keeps the selection.
+ * or when nothing matches. The last one stays pinned while the options scroll.
+ * Picking one runs `onSelect` and keeps the selection.
  */
 export const WithAction = () => {
   const [value, setValue] = useState("");
   const [lastAction, setLastAction] = useState("(none)");
   return (
     <FieldCombobox
-      label="Recipient"
+      label="State"
       value={value}
       onChange={setValue}
       renderHelperText={() => <span>Last action: {lastAction}</span>}
     >
-      <FieldCombobox.Item value="acme">Acme Corp</FieldCombobox.Item>
-      <FieldCombobox.Item value="globex">Globex</FieldCombobox.Item>
-      <FieldCombobox.Item value="initech">Initech</FieldCombobox.Item>
+      {options_states.map((state) => (
+        <FieldCombobox.Item key={state} value={state}>
+          {state}
+        </FieldCombobox.Item>
+      ))}
       <FieldCombobox.Action
-        label="Add a new recipient"
-        onSelect={() => setLastAction("Add a new recipient")}
+        label="Add a new state"
+        onSelect={() => setLastAction("Add a new state")}
       />
     </FieldCombobox>
   );
@@ -228,34 +231,18 @@ export const KeepsActionWhenNothingMatches = {
   render: () => <WithAction />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.type(
-      canvas.getByRole("combobox", { name: /recipient/i }),
+      canvas.getByRole("combobox", { name: /state/i }),
       "zz",
     );
     await waitFor(() =>
-      expect(screen.getByRole("option")).toHaveTextContent(
-        "Add a new recipient",
-      ),
+      expect(screen.getByRole("option")).toHaveTextContent("Add a new state"),
     );
   },
 };
 
-const ManyOptionsWithAction = () => {
-  const [value, setValue] = useState("");
-  return (
-    <FieldCombobox label="State" value={value} onChange={setValue}>
-      {options_states.map((state) => (
-        <FieldCombobox.Item key={state} value={state}>
-          {state}
-        </FieldCombobox.Item>
-      ))}
-      <FieldCombobox.Action label="Add a new state" onSelect={() => {}} />
-    </FieldCombobox>
-  );
-};
-
 export const KeepsActionPinnedWhileScrolling = {
   name: "Interaction: Keeps the action pinned while scrolling",
-  render: () => <ManyOptionsWithAction />,
+  render: () => <WithAction />,
   play: async ({ canvas, userEvent }) => {
     await userEvent.click(canvas.getByRole("combobox", { name: /state/i }));
     const listbox = await screen.findByRole("listbox");

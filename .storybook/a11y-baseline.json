@@ -14,6 +14,9 @@
   "src/CollapsibleCard/index.stories.jsx > Caret As Trigger": [
     "aria-allowed-attr"
   ],
+  "src/Combobox/index.stories.jsx > Interaction: Keeps the action pinned while scrolling": [
+    "scrollable-region-focusable"
+  ],
   "src/Combobox/index.stories.jsx > Interaction: Opens on click": [
     "scrollable-region-focusable"
   ],

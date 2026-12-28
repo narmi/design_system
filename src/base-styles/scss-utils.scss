@@ -200,6 +200,27 @@ $breakpoints: (
   }
 }
 
+/**
+ * Pins an action row to the bottom of a scrolling `%nds-dropdown-layer`.
+ * The tint is layered over white so options don't show through on hover.
+ */
+%nds-dropdown-pinned-action {
+  position: sticky;
+  bottom: 0;
+  border-top: 1px solid var(--border-color-default);
+  background: var(--bgColor-white);
+
+  &:hover,
+  &[aria-selected="true"] {
+    background:
+      linear-gradient(
+        RGBA(var(--theme-rgb-primary), var(--alpha-5)),
+        RGBA(var(--theme-rgb-primary), var(--alpha-5))
+      ),
+      var(--bgColor-white);
+  }
+}
+
 %nds-field-label {
   font-size: var(--font-size-s);
   color: var(--font-color-primary);

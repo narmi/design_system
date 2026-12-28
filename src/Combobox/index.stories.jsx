@@ -418,6 +418,37 @@ export const WithActions = () => {
   );
 };
 
+/** The action stays pinned to the bottom of the list while the options scroll. */
+export const WithActionAndManyOptions = () => (
+  <Combobox label="State">
+    {children}
+    <Combobox.Action label="Add a new state" onSelect={() => {}} />
+  </Combobox>
+);
+
+export const KeepsActionPinnedWhileScrolling = {
+  name: "Interaction: Keeps the action pinned while scrolling",
+  render: () => <WithActionAndManyOptions />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox"));
+    const action = await screen.findByRole("option", {
+      name: "Add a new state",
+    });
+    const layer = action.closest(".nds-combobox-list");
+    await expect(layer.scrollHeight).toBeGreaterThan(layer.clientHeight);
+
+    const expectPinned = () => {
+      const gap =
+        layer.getBoundingClientRect().bottom -
+        action.getBoundingClientRect().bottom;
+      expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    };
+    await waitFor(expectPinned);
+    layer.scrollTop = 200;
+    await waitFor(expectPinned);
+  },
+};
+
 export const ScrollingBehavior = () => {
   return (
     <main style={{ height: "200vh" }}>

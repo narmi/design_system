@@ -37,6 +37,11 @@
   color: var(--theme-secondary) !important;
 }
 
+// Keep a trailing action in view while the options scroll behind it
+.nds-combobox-item.nds-combobox-action:last-child {
+  @extend %nds-dropdown-pinned-action;
+}
+
 .nds-combobox-category {
   list-style: none;
 

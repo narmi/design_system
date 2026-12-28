@@ -5,6 +5,12 @@ export interface ColorMode {
   value: string;
 }
 
+/** Attribute on the `<html>` element that stores the user's color scheme. */
+export const COLOR_SCHEME_ATTRIBUTE = "data-color-scheme";
+
+/** Matches whenever the color scheme attribute is present, whatever its value. */
+export const COLOR_SCHEME_OPT_IN_SELECTOR = `[${COLOR_SCHEME_ATTRIBUTE}]`;
+
 export const COLOR_MODES = {
   highContrast: {
     mediaQuery: "(prefers-contrast: more)",
@@ -16,6 +22,27 @@ export const COLOR_MODES = {
     selector: '[data-prefers-contrast="less"]',
     attribute: "data-prefers-contrast",
     value: "less",
+  },
+  // Light/dark is an opt-in, three-state preference on `COLOR_SCHEME_ATTRIBUTE`,
+  // which the consumer manages: `dark` and `light` mean the user asked for that
+  // mode ALWAYS, regardless of the OS; `system` follows `prefers-color-scheme`,
+  // as does any other value. With no attribute the light palette always applies,
+  // so nothing changes for consumers that have not opted in.
+  dark: {
+    mediaQuery: "(prefers-color-scheme: dark)",
+    selector: `[${COLOR_SCHEME_ATTRIBUTE}="dark"]`,
+    attribute: COLOR_SCHEME_ATTRIBUTE,
+    value: "dark",
+  },
+  light: {
+    selector: `[${COLOR_SCHEME_ATTRIBUTE}="light"]`,
+    attribute: COLOR_SCHEME_ATTRIBUTE,
+    value: "light",
+  },
+  system: {
+    selector: `[${COLOR_SCHEME_ATTRIBUTE}="system"]`,
+    attribute: COLOR_SCHEME_ATTRIBUTE,
+    value: "system",
   },
 } as const satisfies Record<string, ColorMode>;
 
@@ -52,7 +79,7 @@ export const cvdSourceDir = ({ value }: ColorVisionDeficiency): string =>
  * for CVD, so these are attribute-only modes driven by `CVD_ATTRIBUTE`.
  *
  * The override values live as style-dictionary sources in `tokens/semantic/cvd-*`
- * (one folder per `value`); they re-base the primitive `color.system.*` status
+ * (one folder per `value`); they re-base the `color.system.*` status
  * tokens so any consumer of `--color-*` picks up the CVD-safe value. This entry
  * only carries the selector/label metadata that has no home in a token JSON.
  *

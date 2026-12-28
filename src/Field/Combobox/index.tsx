@@ -15,12 +15,19 @@ import Row from "../../Row";
 import FieldComboboxItem from "./ComboboxItem";
 import FieldComboboxAction from "./ComboboxAction";
 
-import type { FieldBaseProps, FieldDecorationProps } from "../types";
+import type {
+  FieldBaseProps,
+  FieldDecorationProps,
+  FieldVariantProps,
+} from "../types";
 import type { FieldComboboxItemProps } from "./ComboboxItem";
 import type { FieldComboboxActionProps } from "./ComboboxAction";
 
 export interface FieldComboboxProps
-  extends FieldBaseProps, Pick<FieldDecorationProps, "startIcon"> {
+  extends
+    FieldBaseProps,
+    FieldVariantProps,
+    Pick<FieldDecorationProps, "startIcon"> {
   /** Currently selected value (controlled). Empty string when nothing is selected. */
   value: string;
   /** Called with the new value when the selection changes, or `""` when it's cleared */
@@ -58,6 +65,7 @@ export const FieldCombobox = ({
   onChange,
   placeholder,
   startIcon,
+  kind = "default",
   errors = [],
   isDisabled = false,
   renderHelperText,
@@ -249,6 +257,7 @@ export const FieldCombobox = ({
     <div
       className={cc([
         "nds-field",
+        `nds-field--${kind}`,
         {
           "nds-field--isDisabled": isDisabled,
           "nds-field--hasError": errors.length > 0,

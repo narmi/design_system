@@ -45,15 +45,56 @@ export const parameters = {
   },
 };
 
+// The color mode selector is always offered in local development
+// (`storybook dev`, and the Vitest story tests). The published Storybook
+// (`storybook build`) hides it and always renders the light palette, unless
+// the page is opened with `?planedogs=true`.
+const COLOR_MODE_FLAG = "planedogs";
+
+const hasColorModeFlag = () => {
+  const isFlagSet = (targetWindow) =>
+    new URLSearchParams(targetWindow.location.search).get(COLOR_MODE_FLAG) ===
+    "true";
+  try {
+    // Stories render in an iframe; the flag is on the manager's (parent) URL.
+    // Remember it for the session so it survives reloads and navigation.
+    if (isFlagSet(window) || isFlagSet(window.parent)) {
+      window.sessionStorage.setItem(COLOR_MODE_FLAG, "true");
+    }
+    return window.sessionStorage.getItem(COLOR_MODE_FLAG) === "true";
+  } catch {
+    // Cross-origin parent or storage unavailable: leave the selector hidden.
+    return false;
+  }
+};
+
+const hasColorModeSelector = import.meta.env.DEV || hasColorModeFlag();
+
 export const globalTypes = {
+  ...(hasColorModeSelector
+    ? {
+        colorMode: {
+          description: "Color mode (light/dark)",
+          toolbar: {
+            title: "Color Mode",
+            items: [
+              { value: "light", title: "Color mode: Light" },
+              { value: "system", title: "Color mode: System" },
+              { value: "dark", title: "Color mode: Dark" },
+            ],
+            dynamicTitle: true,
+          },
+        },
+      }
+    : {}),
   contrast: {
     description: "Color contrast mode",
     toolbar: {
       title: "Contrast",
       items: [
-        { value: "system", title: "System" },
-        { value: "standard", title: "Standard" },
-        { value: "more", title: "High Contrast" },
+        { value: "system", title: "Contrast: System" },
+        { value: "standard", title: "Contrast: Standard" },
+        { value: "more", title: "Contrast: High" },
       ],
       dynamicTitle: true,
     },
@@ -63,16 +104,25 @@ export const globalTypes = {
     toolbar: {
       title: "Color Vision",
       items: [
-        { value: "none", title: "Typical Vision" },
-        { value: "red-green", title: "Protanopia / Deuteranopia" },
-        { value: "tritanopia", title: "Tritanopia" },
+        { value: "none", title: "Color vision: Typical" },
+        {
+          value: "red-green",
+          title: "Color vision: Protanopia / Deuteranopia",
+        },
+        { value: "tritanopia", title: "Color vision: Tritanopia" },
       ],
       dynamicTitle: true,
     },
   },
 };
 
-export const initialGlobals = { contrast: "system", colorVision: "none" };
+export const initialGlobals = {
+  // Always start in light, including when the selector is offered; dark and
+  // system are opt-in from the toolbar.
+  colorMode: "light",
+  contrast: "system",
+  colorVision: "none",
+};
 
 export const decorators = [NdsStyles, ExamplesBackground];
 export const tags = ["autodocs"];

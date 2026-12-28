@@ -1,4 +1,4 @@
-import tinycolor from "tinycolor2";
+import Color from "colorjs.io";
 
 /**
  * Custom transforms for style-dictionary.
@@ -49,9 +49,12 @@ export const transforms = {
   },
   "custom/value/rgbList": {
     type: "value",
-    filter: ({ attributes }) => attributes.category === "color",
+    filter: ({ attributes }) =>
+      attributes.category === "color" && attributes.type !== "alpha",
     transform: ({ original }) => {
-      const { r, g, b } = tinycolor(original.value).toRgb();
+      const [r, g, b] = new Color(original.value)
+        .to("srgb")
+        .coords.map((channel) => Math.round(channel * 255));
       return `${r}, ${g}, ${b}`;
     },
   },

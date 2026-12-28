@@ -6,7 +6,25 @@ export default {
     docs: {
       description: {
         component: `
-Color modes allow the design system to adapt to user preferences like high contrast.
+Color modes allow the design system to adapt to user preferences like dark mode and
+high contrast.
+
+Light/dark is an opt-in, three-state user preference stored on the \`<html>\` element
+as a \`data-color-scheme\` attribute, which your application manages:
+
+- _no attribute_ → always use the light palette; dark never applies until you opt in
+- \`data-color-scheme="system"\` → **System**: follow the OS via the
+  \`prefers-color-scheme: dark\` media query (any value other than \`light\` or
+  \`dark\` behaves the same)
+- \`data-color-scheme="light"\` → **Light**: always use the light palette, even when the
+  OS reports dark
+- \`data-color-scheme="dark"\` → **Dark**: always use the dark palette
+
+Dark mode currently covers ink (\`--font-color-*\`, \`--border-color-default\`,
+\`--border-color-light\`) and background (\`--bgColor-*\`) tokens. It combines with
+contrast: when dark and high contrast are both active, the \`dark-contrast-more\`
+palette applies.
+
 Contrast is a three-state user preference stored on the \`<html>\` element as a
 \`data-prefers-contrast\` attribute:
 
@@ -18,6 +36,9 @@ Contrast is a three-state user preference stored on the \`<html>\` element as a
 Status colors additionally support **color-vision-deficiency** palettes via a
 \`data-color-vision-deficiency\` attribute (\`red-green\` (aliases: \`protanopia\`, \`deuteranopia\`),
 \`tritanopia\`). See the **Examples/Color Vision** story for details.
+
+All three attributes are listed in
+[Design Tokens/Color](?path=/docs/design-tokens-color--docs).
 
 ### Authoring high-contrast overrides in components
 
@@ -40,7 +61,23 @@ site is preserved in both blocks via \`&\`.
 }
 \`\`\`
 
-**Use the "Contrast" toolbar button to switch between the three states and see the changes below.**
+### Authoring dark scheme overrides in components
+
+Mode-aware tokens cover most cases. Where a token cannot express the difference,
+the \`colorSchemeDark\` Sass mixin fences styles to the dark color scheme. It
+expands into the same two selectors the token pipeline emits for dark.
+
+\`\`\`scss
+.nds-avatar {
+  filter: none;
+
+  @include colorSchemeDark {
+    filter: brightness(0.9);
+  }
+}
+\`\`\`
+
+**Use the "Color Mode" and "Contrast" toolbar buttons to switch between states and see the changes below.**
         `,
       },
     },
@@ -56,7 +93,7 @@ const swatchStyle = {
   border: "1px solid var(--border-color-default)",
   fontSize: "14px",
   fontWeight: 600,
-  color: "#000",
+  color: "var(--font-color-primary)",
 };
 
 const labelStyle = {
@@ -111,8 +148,8 @@ export const Specimen = () => (
         marginBottom: "32px",
       }}
     >
-      Use the <strong>Contrast</strong> toolbar button to change the color
-      contrast mode.
+      Use the <strong>Color Mode</strong> and <strong>Contrast</strong> toolbar
+      buttons to change the color mode.
     </p>
 
     {/* Background Colors */}
@@ -136,7 +173,7 @@ export const Specimen = () => (
           <div
             style={{
               ...swatchStyle,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--bgColor-white)",
               color: `var(${name})`,
               fontSize: "16px",
             }}
@@ -156,7 +193,7 @@ export const Specimen = () => (
           <div
             style={{
               ...swatchStyle,
-              backgroundColor: "#FFFFFF",
+              backgroundColor: "var(--bgColor-white)",
               borderWidth: "2px",
               borderStyle: "solid",
               borderColor: `var(${name})`,

@@ -42,6 +42,51 @@ Overview.args = {
 };
 
 /**
+ * `kind` sets the visual variant of the field. The `"borderless"` kind has no border
+ * until it is hovered, focused or has an error.
+ */
+export const Kinds = () => {
+  const [value, setValue] = useState("");
+  return (
+    // On a grey surface, so the borderless field's white box is visible
+    <div className="bgColor--smokeGrey padding--all--l rounded--all">
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-kind-default"
+          label="Default"
+          kind="default"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+      <div className="margin--bottom--l">
+        <FieldCombobox
+          id="combobox-kind-borderless"
+          label="Borderless"
+          kind="borderless"
+          placeholder="Select a state"
+          value={value}
+          onChange={setValue}
+        >
+          {STATES.map(({ value, label }) => (
+            <FieldCombobox.Item key={value} value={value}>
+              {label}
+            </FieldCombobox.Item>
+          ))}
+        </FieldCombobox>
+      </div>
+    </div>
+  );
+};
+
+/**
  * Interaction test that types into the Field.Combobox so Chromatic can
  * snapshot the filtered dropdown. Options render in a dropdown layer,
  * queried via `screen`.

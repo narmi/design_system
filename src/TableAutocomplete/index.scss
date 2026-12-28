@@ -8,7 +8,7 @@
   @extend %nds-dropdown-layer;
   display: flex;
   flex-direction: column;
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   box-shadow: var(--elevation-middle);
   max-height: rem(312px);
   margin-top: var(--spacing-xxs);

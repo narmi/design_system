@@ -298,15 +298,31 @@
         "comment": "@deprecated brand color — not part of the public token API; prefer semantic theme tokens (--theme-*)."
       }
     },
-    "system": {
-      "successDark": { "value": "#027A48" },
-      "successLight": { "value": "#ECFDF3" },
-      "warnDark": { "value": "#B54708" },
-      "warnLight": { "value": "#FEF8E3" },
-      "infoDark": { "value": "#195274" },
-      "infoLight": { "value": "#E8EEF1" },
-      "errorDark": { "value": "#b42318" },
-      "errorLight": { "value": "#FEF3F2" }
+    "status": {
+      "green50": { "value": "#ECFDF3" },
+      "green200": { "value": "#A6F4C5" },
+      "green400": { "value": "#32D583" },
+      "green700": { "value": "#027A48" },
+      "green900": { "value": "#0C2E20" },
+      "green950": { "value": "#061A12" },
+      "amber50": { "value": "#FEF8E3" },
+      "amber200": { "value": "#FEDF89" },
+      "amber400": { "value": "#FDB022" },
+      "amber700": { "value": "#B54708" },
+      "amber900": { "value": "#3A2506" },
+      "amber950": { "value": "#1F1403" },
+      "blue50": { "value": "#E8EEF1" },
+      "blue200": { "value": "#B3DAF2" },
+      "blue400": { "value": "#7DB9DE" },
+      "blue700": { "value": "#195274" },
+      "blue900": { "value": "#122C3B" },
+      "blue950": { "value": "#091924" },
+      "red50": { "value": "#FEF3F2" },
+      "red200": { "value": "#FECDCA" },
+      "red400": { "value": "#F97066" },
+      "red700": { "value": "#b42318" },
+      "red900": { "value": "#3D1512" },
+      "red950": { "value": "#210A08" }
     },
     "alpha": {
       "5": { "value": "0.05" },

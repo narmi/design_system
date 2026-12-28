@@ -29,7 +29,7 @@
 .nds-menubutton-menu {
   @extend %nds-dropdown-layer;
   white-space: nowrap;
-  background-color: var(--color-white);
+  background-color: var(--bgColor-white);
   box-shadow: var(--elevation-high);
 }
 

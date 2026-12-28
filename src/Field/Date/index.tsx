@@ -6,7 +6,7 @@ import Button from "../../Button";
 import Row from "../../Row";
 
 import type { ChevronProps } from "react-day-picker";
-import type { FieldBaseProps } from "../types";
+import type { FieldBaseProps, FieldVariantProps } from "../types";
 import type { DateConstraints } from "./dateUtils";
 import type { FieldDateFooterSetters } from "./useFieldDate";
 
@@ -15,6 +15,7 @@ export type { FieldDateFooterSetters };
 export interface FieldDateProps
   extends
     FieldBaseProps,
+    FieldVariantProps,
     DateConstraints,
     // The only native attributes forwarded to the input, for form libraries
     Pick<React.InputHTMLAttributes<HTMLInputElement>, "name" | "onBlur"> {
@@ -87,6 +88,7 @@ export const FieldDate = forwardRef<HTMLInputElement, FieldDateProps>(
       renderFooter = renderDefaultFooter,
       shouldUseNativeOnTouch = true,
       isPortalled = false,
+      kind = "default",
       errors = [],
       isDisabled = false,
       renderHelperText,
@@ -105,6 +107,7 @@ export const FieldDate = forwardRef<HTMLInputElement, FieldDateProps>(
         minDate,
         maxDate,
         isDateUnavailable,
+        kind,
         errors,
         isDisabled,
         isPortalled,

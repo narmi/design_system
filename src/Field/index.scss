@@ -19,7 +19,7 @@
   min-height: rem(40px);
   display: grid;
   padding: 0 var(--space-xs);
-  background: var(--color-white);
+  background: var(--bgColor-white);
 
   input,
   textarea {
@@ -40,6 +40,16 @@
     label {
       color: var(--theme-primary);
     }
+  }
+}
+
+.nds-field--borderless .nds-field-input-box {
+  background: var(--bgColor-white);
+
+  // no border for blurred inputs
+  // keep the border for interaction to indicate active focus
+  &:not(:hover, :focus-within, .nds-field-faux-input--active) {
+    border-color: transparent;
   }
 }
 
@@ -80,7 +90,7 @@
 // Dropdown list shared by Field.Select and Field.Combobox
 .nds-field-listbox {
   @extend %nds-dropdown-layer;
-  background: var(--color-white);
+  background: var(--bgColor-white);
 }
 
 // Scoped to the listbox so the padding beats `.list--reset li { padding: 0 }`
@@ -104,3 +114,4 @@
 @import "Combobox/index";
 @import "Upload/index";
 @import "Date/index";
+@import "Stepper/index";

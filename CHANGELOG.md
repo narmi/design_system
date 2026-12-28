@@ -3,6 +3,82 @@
 All notable changes to this project will be documented in this file. See
 [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [6.44.0](https://github.com/narmi/design_system/compare/v6.43.0...v6.44.0) (2026-12-17)
+
+### feat
+
+* add Field.Stepper component ([dd43f85](https://github.com/narmi/design_system/commit/dd43f85909bcc27bb459af220be2d01a375f3817))
+* **Field.Stepper:** add kind prop ([ffcdac2](https://github.com/narmi/design_system/commit/ffcdac268f6b29905d134dc0b3c9606122ffa54c))
+
+## [6.43.0](https://github.com/narmi/design_system/compare/v6.42.0...v6.43.0) (2026-12-17)
+
+### feat
+
+* **ProgressBar:** add initialPercentComplete so a remounted bar continues from its last position ([8cb5773](https://github.com/narmi/design_system/commit/8cb577388f1c0d0ece472a45a5009b0ec213b10f))
+
+## [6.42.0](https://github.com/narmi/design_system/compare/v6.41.0...v6.42.0) (2026-12-17)
+
+### feat
+
+* **Field:** add kind and size props ([97fee3b](https://github.com/narmi/design_system/commit/97fee3b09121b3d4f1a6926d3c8713ac7beb096b))
+* **Field.Upload:** add size prop, and Kinds and Sizes stories for every Field ([6d85c31](https://github.com/narmi/design_system/commit/6d85c31d240ae0145c21c0074532a2a3deedc77c))
+* **Field:** style the borderless kind ([c709e79](https://github.com/narmi/design_system/commit/c709e799d5a05192ffc7928d28f75c9bc1e2a6c2))
+
+### refactor
+
+* **Field:** remove the size prop ([022c7d3](https://github.com/narmi/design_system/commit/022c7d34a9ba981b5bced9fe14622503aa800c4c))
+
+## [6.41.0](https://github.com/narmi/design_system/compare/v6.40.0...v6.41.0) (2026-12-16)
+
+### feat
+
+* **Chip:** add hasTooltipWhenTruncated to show truncated labels in full ([d814bfa](https://github.com/narmi/design_system/commit/d814bfa6876ca737a16f6bfda7a30bd27ede7702))
+
+### fix
+
+* **Chip:** truncate long labels to fit their container, with a tooltip ([0b26615](https://github.com/narmi/design_system/commit/0b26615b72dbeebe0b973250ff4b67cffa877457))
+
+### perf
+
+* **Chip:** only track the label element when hasTooltipWhenTruncated is set ([b66a508](https://github.com/narmi/design_system/commit/b66a508fed94fc7e32a1dfd9d92a3df57df08624))
+
+### test
+
+* accept the callback in the ResizeObserver stub ([5b5dfc9](https://github.com/narmi/design_system/commit/5b5dfc9f3cc93d398e4e549e3421607febb75376))
+
+## [6.40.0](https://github.com/narmi/design_system/compare/v6.39.3...v6.40.0) (2026-12-15)
+
+### docs
+
+* **tokens:** document the -dark theme properties [NDS-3603] ([67100d3](https://github.com/narmi/design_system/commit/67100d353607f4868417fec3df8e8de2f59e16ff))
+* **storybook:** name the setting in each toolbar item label ([531250d](https://github.com/narmi/design_system/commit/531250d0cc3bf3a97c115e137b81b6c6e972155b))
+* **storybook:** respecify default theme colors in dark mode ([95e47a9](https://github.com/narmi/design_system/commit/95e47a91531c03bf5b38c0ad24b2f46b87436978))
+
+### feat
+
+* **tokens:** add dark and dark-contrast-more color modes ([70b93ef](https://github.com/narmi/design_system/commit/70b93ef581d53215bb0439df89dd1b870e9c3b81))
+* **tokens:** emit dark versions of the RGB color lists ([fcb46ce](https://github.com/narmi/design_system/commit/fcb46ce42d0c8f9b403e5506a39a1c5caa57034d))
+* **tokens:** make following the OS color scheme opt-in ([93dcbe8](https://github.com/narmi/design_system/commit/93dcbe85922d3690140f28261fd85f79555f84d9))
+* **Button:** pick the primary label ink with light-dark() and contrast-color() ([e008c23](https://github.com/narmi/design_system/commit/e008c2312b871cbc206513b8b8bf8dd52299f70a))
+* **tokens:** switch theme colors to consumer -dark values in dark [NDS-3603] ([ceacabe](https://github.com/narmi/design_system/commit/ceacabe7b19d0235d0103e827c4b0ed624b03401))
+* **Button:** use a dark label on the primary button in the dark scheme ([3bf9f50](https://github.com/narmi/design_system/commit/3bf9f50f046ccdea5fe944d74dc788f53abc1d19))
+
+### fix
+
+* **tokens:** match the consumer selector for following the OS scheme ([c224486](https://github.com/narmi/design_system/commit/c2244861e1a56498b4caa821d5012520c82198f2))
+* **Button:** set the dark primary label with colorSchemeDark [NDS-3603] ([bd25079](https://github.com/narmi/design_system/commit/bd25079a457968fe7f61699404bb7b02d8277644))
+* use the semantic background token for white component surfaces ([c42e8aa](https://github.com/narmi/design_system/commit/c42e8aa94d2077043308421dac1c04dbc34451ef))
+
+### refactor
+
+* **tokens:** fold combined modes into buildModeCSS ([45fbdb9](https://github.com/narmi/design_system/commit/45fbdb9c6e81a63e50d0b063fcbd933ab18b864a))
+* **tokens:** rename data-color-mode to data-color-scheme ([57d6f22](https://github.com/narmi/design_system/commit/57d6f22fcb215a438517e8988b65006ecd513f29))
+* **tokens:** use colorjs.io for the dark theme lift [NDS-3603] ([8b41e89](https://github.com/narmi/design_system/commit/8b41e89cdaea91cb2cd38fef80e2ddd5a943984e))
+
+### test
+
+* **MultiSelect:** update the Clear all story for the menu closing [NDS-1623] ([a8e159c](https://github.com/narmi/design_system/commit/a8e159cb0e6ed519b672c56044d718729c2d8a72))
+
 ## [6.39.3](https://github.com/narmi/design_system/compare/v6.39.2...v6.39.3) (2026-12-11)
 
 ### ci

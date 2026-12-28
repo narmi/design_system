@@ -226,6 +226,11 @@ export const WithAction = () => {
   );
 };
 
+WithAction.parameters = {
+  // An iframe leaves room for the open dropdown on the docs page
+  docs: { story: { inline: false, height: "400px" } },
+};
+
 export const KeepsActionWhenNothingMatches = {
   name: "Interaction: Keeps the action when nothing matches",
   render: () => <WithAction />,

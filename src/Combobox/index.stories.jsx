@@ -403,6 +403,11 @@ export const WithActions = () => {
   );
 };
 
+WithActions.parameters = {
+  // An iframe leaves room for the open dropdown on the docs page
+  docs: { story: { inline: false, height: "400px" } },
+};
+
 export const KeepsActionPinnedWhileScrolling = {
   name: "Interaction: Keeps the action pinned while scrolling",
   render: () => <WithActions />,

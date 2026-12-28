@@ -202,7 +202,7 @@ $breakpoints: (
 
 /**
  * Pins an action row to the bottom of a scrolling `%nds-dropdown-layer`.
- * The tint is layered over white so options don't show through on hover.
+ * Backgrounds are opaque so options don't show through.
  */
 %nds-dropdown-pinned-action {
   position: sticky;
@@ -212,12 +212,11 @@ $breakpoints: (
 
   &:hover,
   &[aria-selected="true"] {
-    background:
-      linear-gradient(
-        RGBA(var(--theme-rgb-primary), var(--alpha-5)),
-        RGBA(var(--theme-rgb-primary), var(--alpha-5))
-      ),
-      var(--bgColor-white);
+    background: color-mix(
+      in srgb,
+      var(--theme-primary) 5%,
+      var(--bgColor-white)
+    );
   }
 }
 

@@ -18,6 +18,15 @@ export interface FieldTokenProps {
    * Disabled state for FieldToken
    */
   disabled?: boolean;
+  /**
+   * Makes the token itself focusable.
+   * Use with `onKeyDown` when a parent moves focus between tokens with the keyboard.
+   */
+  tabIndex?: number;
+  /** Click handler for the token itself. Not called when the dismiss button is clicked. */
+  onClick?: React.MouseEventHandler<HTMLDivElement>;
+  /** Key down handler for the token itself */
+  onKeyDown?: React.KeyboardEventHandler<HTMLDivElement>;
 }
 
 /**
@@ -26,10 +35,21 @@ export interface FieldTokenProps {
  */
 const FieldToken = React.forwardRef<HTMLDivElement, FieldTokenProps>(
   function FieldToken(
-    { label, onDismiss = noop, disabled = false, testId },
+    {
+      label,
+      onDismiss = noop,
+      disabled = false,
+      testId,
+      tabIndex,
+      onClick,
+      onKeyDown,
+    },
     forwardedRef,
   ) {
     return (
+      // A parent that moves focus between tokens with the arrow keys
+      // (e.g. Field.MultiSelect) needs the token itself to take focus and keys
+      // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
       <div
         ref={forwardedRef}
         role="listitem"
@@ -46,6 +66,9 @@ const FieldToken = React.forwardRef<HTMLDivElement, FieldTokenProps>(
           },
         ])}
         data-testid={testId}
+        tabIndex={tabIndex}
+        onClick={onClick}
+        onKeyDown={onKeyDown}
       >
         <div className="whiteSpace--truncate" style={{ userSelect: "none" }}>
           {label}
@@ -86,6 +109,15 @@ FieldToken.propTypes = {
    * Disabled state for FieldToken
    */
   disabled: PropTypes.bool,
+  /**
+   * Makes the token itself focusable.
+   * Use with `onKeyDown` when a parent moves focus between tokens with the keyboard.
+   */
+  tabIndex: PropTypes.number,
+  /** Click handler for the token itself. Not called when the dismiss button is clicked. */
+  onClick: PropTypes.func,
+  /** Key down handler for the token itself */
+  onKeyDown: PropTypes.func,
 };
 
 export default FieldToken;

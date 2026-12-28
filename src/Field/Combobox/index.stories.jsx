@@ -239,6 +239,55 @@ export const KeepsActionWhenNothingMatches = {
   },
 };
 
+/** The action stays pinned to the bottom of the list while the options scroll. */
+export const WithActionAndManyOptions = () => {
+  const [value, setValue] = useState("");
+  return (
+    <FieldCombobox label="State" value={value} onChange={setValue}>
+      {options_states.map((state) => (
+        <FieldCombobox.Item key={state} value={state}>
+          {state}
+        </FieldCombobox.Item>
+      ))}
+      <FieldCombobox.Action label="Add a new state" onSelect={() => {}} />
+    </FieldCombobox>
+  );
+};
+
+export const KeepsActionPinnedWhileScrolling = {
+  name: "Interaction: Keeps the action pinned while scrolling",
+  render: () => <WithActionAndManyOptions />,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox", { name: /state/i }));
+    const listbox = await screen.findByRole("listbox");
+    const action = await screen.findByRole("option", {
+      name: "Add a new state",
+    });
+    await expect(listbox.scrollHeight).toBeGreaterThan(listbox.clientHeight);
+
+    const expectPinned = () => {
+      const gap =
+        listbox.getBoundingClientRect().bottom -
+        action.getBoundingClientRect().bottom;
+      expect(Math.abs(gap)).toBeLessThanOrEqual(2);
+    };
+    await waitFor(expectPinned);
+
+    for (let i = 0; i < 20; i += 1) {
+      await userEvent.keyboard("{ArrowDown}");
+      const highlighted = screen.getByRole("option", { selected: true });
+      await expect(
+        highlighted.getBoundingClientRect().bottom,
+      ).toBeLessThanOrEqual(action.getBoundingClientRect().top + 1);
+    }
+    await expect(listbox.scrollTop).toBeGreaterThan(0);
+    expectPinned();
+
+    await userEvent.keyboard("{ArrowUp>19/}");
+    await waitFor(() => expect(listbox.scrollTop).toBe(0));
+  },
+};
+
 export const SideBySide = () => {
   const [state, setState] = useState("");
   const [country, setCountry] = useState("");

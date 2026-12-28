@@ -46,6 +46,28 @@ const getItemText = ({ props }: ReactElement<FieldComboboxItemProps>) =>
   (typeof props.children === "string" ? props.children : props.value);
 
 /**
+ * Scrolls the highlighted option into view, above the pinned action.
+ * downshift's default counts an option covered by the action as visible.
+ */
+const scrollOptionIntoView = (option: HTMLElement, menu: HTMLElement) => {
+  if (!option || !menu) return;
+  const pinnedAction = menu.querySelector<HTMLElement>(
+    ".nds-field-option--action:last-child",
+  );
+  const pinnedHeight =
+    pinnedAction && pinnedAction !== option ? pinnedAction.offsetHeight : 0;
+  const optionBox = option.getBoundingClientRect();
+  const viewTop = menu.getBoundingClientRect().top + menu.clientTop;
+  const viewBottom = viewTop + menu.clientHeight - pinnedHeight;
+
+  if (optionBox.top < viewTop) {
+    menu.scrollTop -= viewTop - optionBox.top;
+  } else if (optionBox.bottom > viewBottom) {
+    menu.scrollTop += optionBox.bottom - viewBottom;
+  }
+};
+
+/**
  * Field.Combobox renders a text input that filters a list of options,
  * styled consistently with Field.Text and Field.Select.
  * It uses downshift's `useCombobox` for keyboard navigation and ARIA,
@@ -55,7 +77,8 @@ const getItemText = ({ props }: ReactElement<FieldComboboxItemProps>) =>
  * away selects it. Leaving the field with text that matches nothing puts
  * back the current selection; emptying the input clears it.
  *
- * Field.Combobox.Action rows always show after the matching options.
+ * Field.Combobox.Action rows always show after the matching options, and the
+ * last one stays pinned to the bottom of the list while the options scroll.
  * Clicking one, or pressing Enter or Tab on it, runs its `onSelect` and keeps the selection.
  */
 export const FieldCombobox = ({
@@ -169,6 +192,7 @@ export const FieldCombobox = ({
     items: menuItems,
     selectedItem,
     itemToString,
+    scrollIntoView: scrollOptionIntoView,
     inputId: controlProps.id,
     labelId,
     onSelectedItemChange: ({ selectedItem: next }) => onChange(next ?? ""),

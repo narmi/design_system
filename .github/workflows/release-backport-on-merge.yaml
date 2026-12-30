@@ -50,8 +50,9 @@ jobs:
   backport:
     needs: compute-targets
     if: needs.compute-targets.outputs.has_targets == 'true'
+    # The called workflow pushes with the release app token, not this one.
     permissions:
-      contents: write
+      contents: read
     strategy:
       # One bad port shouldn't cancel the others -- each maintenance line
       # is an independent release.

@@ -45,8 +45,10 @@ on:
       RELEASE_APP_PRIVATE_KEY:
         required: true
 
+# Every git and `gh` call below authenticates with the release app token, so
+# the default token only needs to read.
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   backport:

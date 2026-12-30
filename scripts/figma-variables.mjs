@@ -26,6 +26,13 @@ if (!token) {
   process.exit(1);
 }
 
+// The key is interpolated into the request path below. Anything other than a
+// plain key (e.g. `../me?x=`) would send the token to a different endpoint.
+if (fileKey && !/^[A-Za-z0-9]+$/.test(fileKey)) {
+  console.error("Error: FILE_KEY must contain only letters and digits");
+  process.exit(1);
+}
+
 const response = await fetch(
   `https://api.figma.com/v1/files/${fileKey || fallbackFileKey}/variables/published`,
   {

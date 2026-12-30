@@ -32,7 +32,7 @@ Overview.parameters = {
   docs: {
     description: {
       story:
-        "Clicking the drop zone opens the native picker; keyboard users reach it by focusing the input.\n\n`accept` filters the native picker only — dropped files of any type still reach `onFilesChange`, so validate there. It also does not change the drop zone's copy; use `labelAcceptHint` for that.",
+        "Clicking the drop zone opens the native picker; keyboard users reach it by focusing the input.\n\n`accept` filters the native picker and dropped files alike: a file that does not match never reaches `onFilesChange`. It is a convenience, not validation, so still check uploads on the server. It also does not change the drop zone's copy; use `labelAcceptHint` for that.",
     },
   },
 };

@@ -27,9 +27,13 @@ export interface FieldUploadProps extends FieldBaseProps {
   /** Called with the next file list whenever files are added or removed. */
   onFilesChange: (files: File[]) => void;
   /**
-   * Forwarded to the native input. Filters the picker but not drag-and-drop:
-   * dropped files of any type still reach `onFilesChange`, so validate there.
-   * Does not affect the drop zone's copy — use `labelAcceptHint`.
+   * Forwarded to the native input, and applied to dropped files too: a file
+   * that does not match is left out of `onFilesChange` without notice. Tokens
+   * are file extensions (`.pdf`), MIME types (`application/pdf`) or wildcard
+   * MIME types (`image/*`).
+   *
+   * This is a convenience, not validation; check uploads on the server. Does
+   * not affect the drop zone's copy — use `labelAcceptHint`.
    */
   accept?: string;
   /**
@@ -222,6 +226,7 @@ export const FieldUpload = forwardRef<HTMLInputElement, FieldUploadProps>(
         onFilesChange,
         multiple,
         isDisabled,
+        accept,
       });
     const mergedRefs = useMergeRefs(
       forwardedRef,

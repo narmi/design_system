@@ -13,7 +13,32 @@ export interface UseUploadOptions {
   multiple?: boolean;
   /** When true, the drop zone is disabled and does not accept files. */
   isDisabled?: boolean;
+  /**
+   * The native input's `accept` list. Files that do not match it are left out
+   * of `onFilesChange`, whether they were picked or dropped.
+   */
+  accept?: string;
 }
+
+/**
+ * Whether `file` satisfies an `accept` list: a comma-separated mix of file
+ * extensions (`.pdf`), MIME types (`application/pdf`) and wildcard MIME types
+ * (`image/*`), compared case-insensitively. An empty list matches everything.
+ */
+export const matchesAccept = (file: File, accept = "") => {
+  const tokens = accept
+    .split(",")
+    .map((token) => token.trim().toLowerCase())
+    .filter(Boolean);
+  if (tokens.length === 0) return true;
+  const name = file.name.toLowerCase();
+  const type = file.type.toLowerCase();
+  return tokens.some((token) => {
+    if (token.startsWith(".")) return name.endsWith(token);
+    if (token.endsWith("/*")) return type.startsWith(token.slice(0, -1));
+    return type === token;
+  });
+};
 
 /**
  * Manages file selection and drop zone interactions for `Field.Upload`:
@@ -24,6 +49,7 @@ export const useUpload = ({
   onFilesChange,
   multiple = false,
   isDisabled = false,
+  accept,
 }: UseUploadOptions) => {
   const inputRef = useRef<HTMLInputElement>(null);
   const [isDragActive, setIsDragActive] = useState(false);
@@ -35,7 +61,11 @@ export const useUpload = ({
 
   const addFiles = (incoming: FileList | File[] | null) => {
     if (!incoming) return;
-    const next = Array.from(incoming);
+    // The browser applies `accept` to its picker only: a drop, or "All files"
+    // in the picker, bypasses it. Filter here so both paths agree.
+    const next = Array.from(incoming).filter((file) =>
+      matchesAccept(file, accept),
+    );
     if (next.length === 0) return;
     onFilesChange(multiple ? [...files, ...next] : [next[0]]);
   };

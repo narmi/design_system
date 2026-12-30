@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { render, screen, fireEvent, createEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { FieldUpload, type FieldUploadProps } from "./index";
+import { matchesAccept } from "./useUpload";
 
 // `lastModified` is pinned so repeated renders of the same name produce the
 // same React key, and so row assertions stay deterministic.
@@ -452,6 +453,45 @@ describe("Field.Upload", () => {
       expect(screen.getByText("d.pdf")).toBeInTheDocument();
     });
 
+    it("leaves out dropped files that do not match accept", () => {
+      const onFilesChange = vi.fn();
+      const zone = renderZone({
+        multiple: true,
+        accept: "application/pdf",
+        onFilesChange,
+      });
+
+      fireEvent.drop(zone, {
+        dataTransfer: {
+          files: [makeFile("run.exe", "application/x-msdownload")],
+        },
+      });
+      expect(onFilesChange).not.toHaveBeenCalled();
+
+      fireEvent.drop(zone, {
+        dataTransfer: {
+          files: [
+            makeFile("run.exe", "application/x-msdownload"),
+            makeFile("d.pdf"),
+          ],
+        },
+      });
+      expect(screen.getByText("d.pdf")).toBeInTheDocument();
+      expect(screen.queryByText("run.exe")).not.toBeInTheDocument();
+    });
+
+    it("keeps the first matching file of a single-file drop", () => {
+      const zone = renderZone({ accept: ".pdf" });
+
+      fireEvent.drop(zone, {
+        dataTransfer: {
+          files: [makeFile("photo.png", "image/png"), makeFile("d.pdf")],
+        },
+      });
+
+      expect(screen.getByText("d.pdf")).toBeInTheDocument();
+    });
+
     it("stays active while dragging over child elements", () => {
       const zone = renderZone();
       const root = rootOf(zone);
@@ -772,5 +812,29 @@ describe("Field.Upload", () => {
         ),
       ).toEqual(["File is too large", "Upload failed"]);
     });
+  });
+});
+
+describe("matchesAccept", () => {
+  const pdf = makeFile("Statement.PDF", "application/pdf");
+  const png = makeFile("photo.png", "image/png");
+
+  it("matches everything when accept is empty", () => {
+    expect(matchesAccept(png)).toBe(true);
+    expect(matchesAccept(png, " ")).toBe(true);
+  });
+
+  it("matches MIME types, wildcards and extensions case-insensitively", () => {
+    expect(matchesAccept(pdf, "application/pdf")).toBe(true);
+    expect(matchesAccept(pdf, ".pdf")).toBe(true);
+    expect(matchesAccept(png, "IMAGE/*")).toBe(true);
+    expect(matchesAccept(png, "application/pdf, .png")).toBe(true);
+  });
+
+  it("rejects files outside the list", () => {
+    expect(matchesAccept(png, "application/pdf,.pdf")).toBe(false);
+    expect(matchesAccept(pdf, "image/*")).toBe(false);
+    // `image/*` must not match a type that merely starts with "image"
+    expect(matchesAccept(makeFile("x", "imagery/png"), "image/*")).toBe(false);
   });
 });

@@ -96,6 +96,52 @@ describe("Checkbox", () => {
     expect(a.tagName).toBe("A");
   });
 
+  it("keeps markdown links opening in a new tab without a referrer", () => {
+    render(
+      <Checkbox markdownLabel="**Agree** to [Terms](https://narmi.com)" />,
+    );
+    const a = screen.getByText("Terms");
+    expect(a).toHaveAttribute("href", "https://narmi.com");
+    expect(a).toHaveAttribute("target", "_blank");
+    expect(a).toHaveAttribute("rel", "noreferrer");
+    expect(screen.getByText("Agree").tagName).toBe("STRONG");
+  });
+
+  it("removes form controls, styles and images from `markdownLabel`", () => {
+    const { container } = render(
+      <Checkbox
+        markdownLabel={
+          'Agree <form action="https://evil.example"><input name="password"></form>' +
+          "<style>body{display:none}</style>" +
+          '<img src="https://evil.example/pixel.gif">'
+        }
+      />,
+    );
+    const label = container.querySelector(".nds-checkbox-label");
+    expect(label.querySelector("form, style, img")).toBeNull();
+    // the only input left is the checkbox itself
+    expect(container.querySelectorAll("input")).toHaveLength(1);
+    expect(label).toHaveTextContent("Agree");
+  });
+
+  it("removes `style` attributes from `markdownLabel` links", () => {
+    render(
+      <Checkbox
+        markdownLabel={
+          '<a href="https://a.example" style="position:fixed;inset:0">raw</a> ' +
+          '[md](https://b.example"style="position:fixed;inset:0)'
+        }
+      />,
+    );
+    expect(screen.getByText("raw")).not.toHaveAttribute("style");
+    expect(screen.getByText("md")).not.toHaveAttribute("style");
+  });
+
+  it("drops unsafe link protocols from `markdownLabel`", () => {
+    render(<Checkbox markdownLabel="[x](javascript:alert(1))" />);
+    expect(screen.getByText("x")).not.toHaveAttribute("href");
+  });
+
   it("renders a custom label element when `renderLabel` prop is set", () => {
     render(
       <Checkbox

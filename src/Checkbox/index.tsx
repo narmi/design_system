@@ -7,6 +7,26 @@ import { marked, Renderer } from "marked";
 const markdownRenderer = new Renderer();
 markdownRenderer.link = ({ href, text }) =>
   `<a href="${href}" target="_blank" rel="noreferrer">${text}</a>`;
+
+// `markdownLabel` only needs text formatting and links. DOMPurify's defaults
+// also keep forms, inputs, images and `style`, which would let label content
+// imitate or cover the UI around the checkbox.
+const MARKDOWN_SANITIZE_CONFIG = {
+  ALLOWED_TAGS: [
+    "a",
+    "p",
+    "br",
+    "strong",
+    "em",
+    "b",
+    "i",
+    "code",
+    "ul",
+    "ol",
+    "li",
+  ],
+  ALLOWED_ATTR: ["href", "target", "rel"],
+};
 import Error from "../Error";
 import DisabledShim from "../DisabledShim";
 
@@ -15,7 +35,10 @@ export interface CheckboxProps {
   label?: string;
   /** Optionally renders a `ReactNode` in place of the `label` */
   renderLabel?: (isChecked: boolean) => React.ReactNode;
-  /** Markdown to use in place of the `label` field */
+  /**
+   * Markdown to use in place of the `label` field. Renders text formatting,
+   * lists and links only; any other HTML is removed.
+   */
   markdownLabel?: string;
   /** Change callback invoked when the value of the `input` changes */
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
@@ -131,7 +154,7 @@ const Checkbox = ({
               marked.parse(markdownLabel, {
                 renderer: markdownRenderer,
               }) as string,
-              { ADD_ATTR: ["target"] },
+              MARKDOWN_SANITIZE_CONFIG,
             ),
           }}
         />

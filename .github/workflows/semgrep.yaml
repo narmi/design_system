@@ -26,7 +26,7 @@ jobs:
       - name: Install semgrep using uv
         run: |
           echo "Installing semgrep using uv..."
-          uv tool install semgrep
+          uv tool install semgrep==1.190.0
 
       - name: Run Semgrep scan
         run: |
